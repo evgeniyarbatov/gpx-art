@@ -76,3 +76,6 @@ parquet = [
     "pyarrow",
     "types-geopandas>=1.1.4.20260628",
 ]
+
+[tool.vulture]
+ignore_decorators = ["@style"]
