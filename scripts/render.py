@@ -11,7 +11,7 @@ import random
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, Literal
 
 import matplotlib
 
@@ -19,6 +19,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.figure import Figure  # noqa: E402
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PREVIEW_LONG_SIDE_PX = 1024
@@ -56,6 +57,7 @@ def list_styles() -> list[dict[str, str]]:
 
 def render(seed: int, params: dict[str, Any], track: Path, out_dir: Path, size: str) -> Path:
     style = params["style"]
+    bbox: Literal["tight"] | None
     random.seed(seed)
     np.random.seed(seed)
 
@@ -75,9 +77,12 @@ def render(seed: int, params: dict[str, Any], track: Path, out_dir: Path, size: 
     else:
         raise ValueError(f"unknown style {style!r}")
 
+    return save(fig, bg, out_dir / "render.png", size, bbox)
+
+
+def save(fig: Figure, bg: str, out: Path, size: str, bbox: Literal["tight"] | None) -> Path:
     dpi = FULL_DPI if size == "full" else PREVIEW_LONG_SIDE_PX / max(fig.get_size_inches())
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / "render.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(
         out,
         dpi=dpi,
