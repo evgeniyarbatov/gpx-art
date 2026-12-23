@@ -24,7 +24,7 @@ include make/parquet.mk
 
 .DEFAULT_GOAL := help
 
-.PHONY: setup lock clean-output random dtwselect plot render render-ground render-time render-series ground-file art art-file run test help
+.PHONY: setup lock clean-output random dtwselect plot render render-ground render-time render-series ground-file art art-file gallery run test help
 
 run: art
 
@@ -83,6 +83,9 @@ art-file: setup
 		mv "$$tmp_gpx" "$(SINGLE_DIR)/$$(basename "$(GPX)")"
 	@uv run python scripts/gpx-art.py $(SINGLE_DIR) $(IMAGES_DIR) $(if $(STYLES),--styles $(STYLES),) $(if $(REPEAT),--repeat $(REPEAT),)
 
+gallery: setup
+	@uv run python scripts/gallery.py samples/vmm-100-mile.gpx docs/gallery
+
 test: setup
 	@uv run python -m unittest discover -s tests -p "test_*.py" -v
 
@@ -101,4 +104,5 @@ help:
 	@echo "ground-file   - one GPX through the elevation styles: make ground-file GPX=path [STYLES=breath,stone]"
 	@echo "art           - random + render (default)"
 	@echo "art-file      - render a single GPX file: make art-file GPX=path/to/file.gpx [STYLES=s1,s2] [REPEAT=n]"
+	@echo "gallery       - redraw the README gallery in docs/gallery from the sample course"
 	@echo "test          - run unit tests"

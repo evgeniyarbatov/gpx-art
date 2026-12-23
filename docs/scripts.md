@@ -194,3 +194,15 @@ uv run python scripts/render.py --list-styles
 - Writes `<out>/render.png`. `preview` is ~1024 px on the long side; `full` is 300 dpi.
 - `--list-styles` prints `[{name, input, description}]` as JSON.
 - Installed as a package (`pip install git+…`), the same CLI is `gpx-art-render` or `python -m gpx_art.render`.
+
+---
+
+## `scripts/gallery.py`
+
+Draws one track as a plain line and in every kept lon/lat style, with one fixed seed. `make gallery` runs it on `samples/vmm-100-mile.gpx`.
+
+```bash
+uv run python scripts/gallery.py track.gpx out/
+```
+
+After adding or cutting a lon/lat style, run `make gallery`, delete the image of a cut style and update the README grid; `tests/test_gallery.py` fails until they match.

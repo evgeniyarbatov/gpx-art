@@ -23,6 +23,12 @@ SAMPLE_GPX = """<?xml version="1.0" encoding="UTF-8"?>
 
 
 class TestGpxArtCore(unittest.TestCase):
+    def test_structure_scale_grows_with_large_tracks_only(self) -> None:
+        city = gpx_art.CITY_RUN_EXTENT
+        line = np.array([0.0, 1.0])
+        self.assertEqual(gpx_art.structure_scale(line * city / 5, line * 0), 1.0)
+        self.assertAlmostEqual(gpx_art.structure_scale(line * city * 6, line * 0), 6.0)
+
     def test_style_decorator_registers_function(self) -> None:
         with patch.dict(gpx_art.STYLES, {}, clear=True):
 

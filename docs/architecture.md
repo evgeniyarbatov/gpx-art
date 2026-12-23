@@ -38,6 +38,9 @@ SOURCE_DIR (your GPX library)
 | `scripts/utils.py` | Shared GPX listing and parse helpers |
 | `scripts/sample-tracks.py` | Optional: sample personal parquet → GPX |
 | `scripts/parquet_tracks.py` | Optional: parquet ingest helpers |
+| `scripts/gallery.py` | README gallery: the sample course in every kept lon/lat style |
+| `samples/` | Public race course used by the gallery |
+| `docs/gallery/` | Committed gallery images |
 | `gpx/` | Working GPX inputs |
 | `images/` | Generated PNG outputs |
 | `Makefile` | Public GPX install, select, plot, render, test |

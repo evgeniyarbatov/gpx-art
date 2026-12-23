@@ -6,6 +6,35 @@ Generate artistic images from GPX tracks.
 
 This project takes a set of GPX files, renders each route in multiple visual styles, and saves PNG outputs.
 
+## One route, eleven readings
+
+The Vietnam Mountain Marathon 100-mile course: first as the GPS line, then in each of the eleven main styles.
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/track.png"><img src="docs/gallery/track.png" alt="The plain GPS line of the route" width="100%"></a><br><sub><b>plain track</b><br>the GPS line, before any style</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/stitch.png"><img src="docs/gallery/stitch.png" alt="The same route in the stitch style: dashes, like thread" width="100%"></a><br><sub><b>stitch</b><br>dashes, like thread</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/shodo.png"><img src="docs/gallery/shodo.png" alt="The same route in the shodo style: brush pressure at the turns" width="100%"></a><br><sub><b>shodo</b><br>brush pressure at the turns</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/simplify.png"><img src="docs/gallery/simplify.png" alt="The same route in the simplify style: ever-simpler outlines, stacked" width="100%"></a><br><sub><b>simplify</b><br>ever-simpler outlines, stacked</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/sumi-wet.png"><img src="docs/gallery/sumi-wet.png" alt="The same route in the sumi-wet style: wet ink pooling along a broken line" width="100%"></a><br><sub><b>sumi-wet</b><br>wet ink pooling along a broken line</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/suminagashi.png"><img src="docs/gallery/suminagashi.png" alt="The same route in the suminagashi style: marbled ink, combed by the route" width="100%"></a><br><sub><b>suminagashi</b><br>marbled ink, combed by the route</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/painting.png"><img src="docs/gallery/painting.png" alt="The same route in the painting style: blots of ink wash" width="100%"></a><br><sub><b>painting</b><br>blots of ink wash</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/scaffold.png"><img src="docs/gallery/scaffold.png" alt="The same route in the scaffold style: wireframe hung from a midline" width="100%"></a><br><sub><b>scaffold</b><br>wireframe hung from a midline</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/network.png"><img src="docs/gallery/network.png" alt="The same route in the network style: waypoints wired to their neighbours" width="100%"></a><br><sub><b>network</b><br>waypoints wired to their neighbours</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/corridor.png"><img src="docs/gallery/corridor.png" alt="The same route in the corridor style: the ground between the paths, filled" width="100%"></a><br><sub><b>corridor</b><br>the ground between the paths, filled</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/notan-fill.png"><img src="docs/gallery/notan-fill.png" alt="The same route in the notan-fill style: the route as a skyline" width="100%"></a><br><sub><b>notan-fill</b><br>the route as a skyline</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/tempo-grid.png"><img src="docs/gallery/tempo-grid.png" alt="The same route in the tempo-grid style: the route cut into twelve strokes" width="100%"></a><br><sub><b>tempo-grid</b><br>the route cut into twelve strokes</sub></td>
+</tr>
+</table>
+
+Every image comes from [the same file](samples/vmm-100-mile.gpx) with one fixed seed; `make gallery` redraws them. For your own track: `make art-file GPX=/path/track.gpx`.
+
 ## Why
 
 A GPS track is usually a thin line on a map. Here the route is the mark itself — ink, pressure, silence — so the walk can be seen as a drawing rather than a dataset.
@@ -15,12 +44,6 @@ A GPS track is usually a thin line on a map. Here the route is the mark itself �
 **Style:** Japanese ink and calligraphy as a *grammar*, not decoration. Favor a living hand — variable pressure, brush lifts, attack and release, accident — over a uniform polyline. Empty space is part of the composition. Quiet is fine; a dead continuous gray line is not.
 
 Taste criteria and how they map to code: [docs/artistic-direction.md](docs/artistic-direction.md).
-
-## Examples
-
-| scaffold | simplify | stitch |
-|---|---|---|
-| <img src="https://github.com/user-attachments/assets/f8cbf30c-79bb-49d5-985a-b782fd84661e" width="100%"> | <img src="https://github.com/user-attachments/assets/173e9e1e-b992-498a-b87c-f5199e8d64eb" width="100%"> | <img src="https://github.com/user-attachments/assets/40bacbd9-9f45-44dc-9fcc-b110b39f332c" width="100%"> |
 
 ## Running
 

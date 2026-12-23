@@ -94,6 +94,8 @@ ZEN_STONE = [
 SUMI_INK = "#1a1a1a"
 SUMI_WASH = "#f7f4ee"
 
+CITY_RUN_EXTENT = 0.035
+
 
 # ============================================================================
 # UTILITY FUNCTIONS
@@ -131,6 +133,11 @@ def segment_lengths(lons: FloatArray, lats: FloatArray) -> FloatArray:
 def path_extent(lons: FloatArray, lats: FloatArray) -> float:
     """Characteristic scale of the track bounding box."""
     return float(max(lons.max() - lons.min(), lats.max() - lats.min(), 1e-9))
+
+
+def structure_scale(lons: FloatArray, lats: FloatArray) -> float:
+    """Multiplier for distances tuned on city runs; never below 1, so compact loops stay dense."""
+    return max(path_extent(lons, lats) / CITY_RUN_EXTENT, 1.0)
 
 
 def downsample_path(lons: FloatArray, lats: FloatArray, n: int) -> tuple[FloatArray, FloatArray]:
@@ -468,6 +475,7 @@ def network(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
     points = np.array([lons, lats]).T
     step = max(1, len(points) // random.randint(25, 45))
     nodes = points[::step]
+    scale = structure_scale(lons, lats)
 
     connections = []
     weights = []
@@ -476,7 +484,7 @@ def network(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
         for j, other_node in enumerate(nodes):
             if i != j:
                 distance = np.linalg.norm(node - other_node)
-                max_distance = random.uniform(0.005, 0.015)
+                max_distance = scale * random.uniform(0.005, 0.015)
 
                 if distance < max_distance:
                     connections.append((node, other_node))
@@ -523,7 +531,7 @@ def simplify(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
     for lon, lat in zip(lons, lats, strict=False):
         gpx_segment.points.append(gpxpy.gpx.GPXTrackPoint(lat, lon))
 
-    tolerance_values = np.linspace(10, 100, 10)
+    tolerance_values = structure_scale(lons, lats) * np.linspace(10, 100, 10)
     for tolerance in tolerance_values:
         gpx_copy = gpx.clone()
         gpx_copy.simplify(tolerance)

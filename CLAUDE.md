@@ -49,6 +49,7 @@ uv run python -m unittest tests.test_gpx_art_core.TestGpxArtCore.test_style_deco
 | `scripts/series.py` | Repeated-walk clusters → series GPX |
 | `scripts/series-art.py` | Series styles (`palimpsest`, `desordres`, `remembered-city`, `year-lines`): many walks, one sheet |
 | `scripts/render.py` | One track × one style from a seed (`--list-styles`, `--size preview\|full`) |
+| `scripts/gallery.py` | README gallery → `docs/gallery/` (`make gallery`) |
 | `scripts/dtw-select.py` | Diverse track selection (FastDTW) |
 | `scripts/plot-gpx.py` | Visual preview |
 | `scripts/utils.py` | `get_files`, `get_df`, `get_lon_lat`, `path_length_km` |
@@ -84,6 +85,6 @@ def name(lons, lats):
 
 ## Do not
 
-- Commit bulk `images/` / personal `gpx/` dumps.
+- Commit bulk `images/` / personal `gpx/` dumps. Only `docs/gallery/` (from `make gallery`) and the public course in `samples/` belong in git.
 - Restate README content into more docs; extend the existing `docs/` files instead.
 - Add comments that narrate history or restate the code (project follows global comment discipline).

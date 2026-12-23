@@ -60,6 +60,7 @@ make render
 | `make render-series` | Series styles on a folder of timed GPX: `make render-series SERIES_DIR=dir [STYLES=palimpsest]` → `images-series/` |
 | `make art` | `random` then `render` (default target) |
 | `make art-file` | Render a single GPX file: `make art-file GPX=path/to/file.gpx [STYLES=style1,style2] [REPEAT=n]` |
+| `make gallery` | Redraw the README gallery: the sample course in every kept lon/lat style → `docs/gallery/` |
 
 Variables: `SOURCE_DIR` (default `./source-gpx`), `NUMBER_OF_GPX` (default `20`), `GPX_DIR`, `IMAGES_DIR`.
 
