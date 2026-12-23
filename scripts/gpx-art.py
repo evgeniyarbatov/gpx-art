@@ -556,7 +556,7 @@ def simplify(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 
 # ============================================================================
-# JAPANESE LENS (ROADMAP §7)
+# JAPANESE LENS
 # Between bones and noise: clear ideas, living line, room to breathe.
 # ============================================================================
 
