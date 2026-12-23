@@ -12,24 +12,24 @@ The Vietnam Mountain Marathon 100-mile course: first as the GPS line, then in ea
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/track.png"><img src="docs/gallery/track.png" alt="The plain GPS line of the route" width="100%"></a><br><b>plain track</b><br><sub>the GPS line, before any style</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/stitch.png"><img src="docs/gallery/stitch.png" alt="The same route in the stitch style: dashes, like thread" width="100%"></a><br><code>stitch</code><br><sub>dashes, like thread</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/shodo.png"><img src="docs/gallery/shodo.png" alt="The same route in the shodo style: brush pressure at the turns" width="100%"></a><br><code>shodo</code><br><sub>brush pressure at the turns</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/track.png"><img src="docs/gallery/track.png" alt="The plain GPS line of the route" width="100%"></a><br><sub><b>plain track</b><br>the GPS line, before any style</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/stitch.png"><img src="docs/gallery/stitch.png" alt="The same route in the stitch style: dashes, like thread" width="100%"></a><br><sub><b>stitch</b><br>dashes, like thread</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/shodo.png"><img src="docs/gallery/shodo.png" alt="The same route in the shodo style: brush pressure at the turns" width="100%"></a><br><sub><b>shodo</b><br>brush pressure at the turns</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/simplify.png"><img src="docs/gallery/simplify.png" alt="The same route in the simplify style: ever-simpler outlines, stacked" width="100%"></a><br><code>simplify</code><br><sub>ever-simpler outlines, stacked</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/sumi-wet.png"><img src="docs/gallery/sumi-wet.png" alt="The same route in the sumi-wet style: wet ink pooling along a broken line" width="100%"></a><br><code>sumi-wet</code><br><sub>wet ink pooling along a broken line</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/suminagashi.png"><img src="docs/gallery/suminagashi.png" alt="The same route in the suminagashi style: marbled ink, combed by the route" width="100%"></a><br><code>suminagashi</code><br><sub>marbled ink, combed by the route</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/simplify.png"><img src="docs/gallery/simplify.png" alt="The same route in the simplify style: ever-simpler outlines, stacked" width="100%"></a><br><sub><b>simplify</b><br>ever-simpler outlines, stacked</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/sumi-wet.png"><img src="docs/gallery/sumi-wet.png" alt="The same route in the sumi-wet style: wet ink pooling along a broken line" width="100%"></a><br><sub><b>sumi-wet</b><br>wet ink pooling along a broken line</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/suminagashi.png"><img src="docs/gallery/suminagashi.png" alt="The same route in the suminagashi style: marbled ink, combed by the route" width="100%"></a><br><sub><b>suminagashi</b><br>marbled ink, combed by the route</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/painting.png"><img src="docs/gallery/painting.png" alt="The same route in the painting style: blots of ink wash" width="100%"></a><br><code>painting</code><br><sub>blots of ink wash</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/scaffold.png"><img src="docs/gallery/scaffold.png" alt="The same route in the scaffold style: wireframe hung from a midline" width="100%"></a><br><code>scaffold</code><br><sub>wireframe hung from a midline</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/network.png"><img src="docs/gallery/network.png" alt="The same route in the network style: waypoints wired to their neighbours" width="100%"></a><br><code>network</code><br><sub>waypoints wired to their neighbours</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/painting.png"><img src="docs/gallery/painting.png" alt="The same route in the painting style: blots of ink wash" width="100%"></a><br><sub><b>painting</b><br>blots of ink wash</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/scaffold.png"><img src="docs/gallery/scaffold.png" alt="The same route in the scaffold style: wireframe hung from a midline" width="100%"></a><br><sub><b>scaffold</b><br>wireframe hung from a midline</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/network.png"><img src="docs/gallery/network.png" alt="The same route in the network style: waypoints wired to their neighbours" width="100%"></a><br><sub><b>network</b><br>waypoints wired to their neighbours</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/corridor.png"><img src="docs/gallery/corridor.png" alt="The same route in the corridor style: the ground between the paths, filled" width="100%"></a><br><code>corridor</code><br><sub>the ground between the paths, filled</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/notan-fill.png"><img src="docs/gallery/notan-fill.png" alt="The same route in the notan-fill style: the route as a skyline" width="100%"></a><br><code>notan-fill</code><br><sub>the route as a skyline</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/tempo-grid.png"><img src="docs/gallery/tempo-grid.png" alt="The same route in the tempo-grid style: the route cut into twelve strokes" width="100%"></a><br><code>tempo-grid</code><br><sub>the route cut into twelve strokes</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/corridor.png"><img src="docs/gallery/corridor.png" alt="The same route in the corridor style: the ground between the paths, filled" width="100%"></a><br><sub><b>corridor</b><br>the ground between the paths, filled</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/notan-fill.png"><img src="docs/gallery/notan-fill.png" alt="The same route in the notan-fill style: the route as a skyline" width="100%"></a><br><sub><b>notan-fill</b><br>the route as a skyline</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/tempo-grid.png"><img src="docs/gallery/tempo-grid.png" alt="The same route in the tempo-grid style: the route cut into twelve strokes" width="100%"></a><br><sub><b>tempo-grid</b><br>the route cut into twelve strokes</sub></td>
 </tr>
 </table>
 
