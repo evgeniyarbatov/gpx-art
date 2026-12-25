@@ -70,6 +70,7 @@ def name(lons, lats):
     return fig, bg_color
 ```
 
+- Before adding or changing a style, follow [Choose before inventing](docs/artistic-direction.md#choose-before-inventing): tune what wins first, one new style at a time, and never add one unasked.
 - Register only via `@style`; `STYLES` is the catalog.
 - `taste.yaml` lists each registry's `kept` styles (the default render set) and `cut` names; `tests/test_taste.py` fails when they drift from `STYLES`.
 - Signature: lon/lat arrays in → `(fig, bg_color)` out.
