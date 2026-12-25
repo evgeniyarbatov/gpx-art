@@ -18,14 +18,14 @@ You have already done something rare: you treat a GPS trace not as a map, not as
 
 | Layer | What you've explored |
 |---|---|
-| **Data** | Latitude and longitude only — the purest reduction |
-| **Rendering** | 12 styles: contour, decay, painting, pulse, rain, scaffold, skeleton, simplify, stitch, grid, network, … |
+| **Data** | Latitude and longitude first; elevation, timestamps and repeated walks in their own lanes |
+| **Rendering** | The kept styles in [taste.yaml](taste.yaml) |
 | **Aesthetic** | Zen-minimal palettes, generous negative space, ink-wash gestures |
 | **Selection** | DTW diversity — choosing tracks that *differ*, not repeat |
 | **Provenance** | QR codes → Gist source. The artwork carries its own recipe |
 | **Pipeline** | GPX in → many styles out → PNG. Repeatable, modular |
 
-The images already breathe. Skeleton reduces a run to its turning bones. Painting scatters ink along the path. Contour stacks parallel lines like topography or fabric. Decay lets the trace dissolve — time made visible.
+The images already breathe. Painting scatters ink along the path. Network wires the turns to each other. Sumi-wet pools where the energy gathers.
 
 But you are still standing at the shore. The line holds far more than you have asked of it.
 
@@ -34,12 +34,11 @@ But you are still standing at the shore. The line holds far more than you have a
 Think of a GPX file as a **sculpture of lived time**. Right now you carve only its shadow (x, y). These dimensions wait in the stone:
 
 ### 1. The hidden coordinates
-Every point also carries **time**, **elevation**, and (in richer files) heart rate, cadence, temperature. You have `get_df()` ready in `utils.py` — the data is there; the styles are not.
+Every point also carries **time**, **elevation**, and (in richer files) heart rate, cadence, temperature. The time and ground lanes read the first two; the rest is untouched.
 
 - Speed → brush pressure (fast = thin, slow = thick — or the reverse, like a calligrapher pausing)
 - Elevation → vertical dimension folded into line weight or ghost contours
-- Heart rate → pulse made literal (your `pulse` style uses sine waves; the body has its own rhythm)
-- Gaps in signal → *ma* (間) — intentional emptiness, not error
+- Heart rate → pulse made literal
 
 ### 2. The walk before the line
 So far: run first, render later. The Japanese tradition you love often works the other way — **the form precedes the movement**.
@@ -69,7 +68,7 @@ A GPX is a film strip with one frame showing.
 
 - Animation: the line draws itself point by point — watch the body appear
 - Sonification: pitch from elevation, tempo from pace — hear the walk
-- Timelapse series: decay style over years on the same trail
+- Timelapse series: one style over years on the same trail
 
 ### 6. Place and context
 The line floats in white void — beautiful, but placeless.
@@ -87,10 +86,7 @@ You already lean Zen. These traditions offer specific doors:
 | **Sumi-e** (墨絵) | Speed → ink density; fewer points, more intention |
 | **Shodō** (書道) | Routes that spell characters; the walk *is* the brushstroke |
 | **Haiga** (俳画) | Pair each image with a haiku written during or after the walk |
-| **Kintsugi** (金継ぎ) | GPS dropouts and backtracking as golden repair lines |
-| **Karesansui** (枯山水) | Repeated walks on the same ground — rake the gravel with your feet |
 | **Notan** (濃淡) | Two-tone only, but shape and ground in perfect balance |
-| **Yūgen** (幽玄) | Suggest, don't depict — whisper style, barely-there lines |
 
 ### 8. Collection and narrative
 Single images are poems. A body of work is a book.
@@ -113,8 +109,8 @@ Each phase is self-contained. Finish one before rushing to the next. Walk, don't
 ### Phase 1 — Deepen the line you have
 *Stay in lat/lon. Make the existing styles irreplaceable.*
 
-**1.1 Complete the style catalog**
-README lists 20 styles; 12 are implemented. The missing eight (`cascade`, `field`, `hatch`, `radial`, `shatter`, `spoke`, `vortex`, `weave`, `whisper`) are not gaps to fill quickly — each should be a small meditation. Start with one: `whisper` — the faintest possible line, yūgen made code.
+**1.1 Choose before inventing**
+Compare the kept styles in blind pairs, cut what keeps losing, and tune what wins. How: [artistic direction](docs/artistic-direction.md#choose-before-inventing).
 
 **1.2 Compose the canvas**
 Add optional layout parameters: margin ratio, anchor (lower-left, center, floating). One function change; every style benefits. Study one Hiroshige print and copy its balance of sky to ground.
@@ -127,18 +123,12 @@ Pick one route you love. Render all styles. Hang them in a row. Notice which sty
 ### Phase 2 — Let the body speak through data
 *Introduce time, elevation, speed — still one line, but the line breathes.*
 
-**2.1 Extend `extract_coordinates` → `extract_track`**
-Return a DataFrame (you already have `get_df`). Pass it to styles that want more; keep lat/lon-only styles unchanged.
+The ground and time lanes exist. What is left is to walk for them.
 
-**2.2 Three body-aware styles**
-- `breath` — line width from pace (slow steps = thick ink)
-- `ridge` — faint elevation contours behind the path
-- `kintsugi` — golden `#c5a355` segments where GPS was lost or you stopped
+**2.1 Walk with intention**
+Plan one route designed for `ma`: keep moving, then stand still at three places for very different lengths of time. The render should be unmistakable.
 
-**2.3 Walk with intention**
-Plan one route designed for `breath`: start fast (thin), pause at a bench (thick blob), sprint finish (thin again). The render should be unmistakable.
-
-**Deliverable:** One GPX walked on purpose + three new body-aware styles.
+**Deliverable:** One GPX walked on purpose.
 
 ### Phase 3 — Form before footstep
 *Design the shape, then walk it.*
@@ -147,7 +137,7 @@ Plan one route designed for `breath`: start fast (thin), pause at a bench (thick
 Find a loop ~5–15 km, nearly circular, completable in one session. Document: weather, hour, whether the circle closed. Render with `simplify` layered — each pass a breath.
 
 **3.2 Character walk (shodō)**
-Choose one kanji or letter with few strokes (一, 人, 山, O). Sketch it on a map. Walk it. The skeleton style becomes calligraphy.
+Choose one kanji or letter with few strokes (一, 人, 山, O). Sketch it on a map. Walk it. `shodo` becomes calligraphy.
 
 **3.3 Shape library**
 Small JSON or GPX templates: circle, spiral, horizon, zigzag. A `make route` helper that exports a target polyline for navigation apps.
@@ -186,7 +176,7 @@ Under or beside each print, handwrite a haiku from the walk. 5-7-5 or free. The 
 *From project to practice.*
 
 **6.1 Site-specific series**
-One location, 10 walks, one custom style that only makes sense there (e.g. `rain` for a city that was raining).
+One location, 10 walks, rendered in the style that suits it best.
 
 **6.2 Open the registry**
 Document how to add a `@style` function. Accept contributions. DTW-select diverse *people*, not just diverse tracks.
@@ -212,7 +202,7 @@ If you do only one thing after reading this:
 
 > Pick a route you will walk this week **for the image alone**.
 > Before you leave, sketch the shape on paper.
-> When you return, render it in `skeleton` and `painting` only.
+> When you return, render it in `network` and `painting` only.
 > Hang them side by side.
 > Write one haiku in the margin.
 

@@ -101,12 +101,22 @@ Shared helpers in `gpx-art.py` and `ink.py` encode the grammar. Prefer them over
 
 Elevation chooses the axes (`breath`), the shelf (`terrace`), the lift off the plan-view shadow (`stone`), or how hard the ground catches the ink (`rubbing`). Same ink and paper. A color ramp of height is still a failure.
 
+## Choose before inventing
+
+The catalog is short of judgments, not of ideas.
+
+1. **Kept styles re-earn their place.** They are compared in pairs on the same track, names hidden, and "neither" is an answer. One that keeps losing comes up for a cut.
+2. **Tune before inventing.** Work on a style that already wins before adding another.
+3. **One new style at a time, at most one a month.** It starts from something noticed in a comparison, and names its nearest kept and nearest cut neighbour before any code.
+4. **A new or tuned style must win.** It replaces or joins only after beating its nearest kept neighbour, or its own published version, on both curvy and boxy tracks.
+5. **`taste.yaml` is the only list.** Anything that renders the catalog takes its styles from there.
+
 ## Decision checklist for a new or revised style
 
 1. **One sentence of intent** (e.g. “long inhale strokes with rests between breaths”).
 2. **Which grammar tools?** pressure / phrases / lifts / texture / mass.
 3. **What fails if we only draw `flow_path` once?** If nothing fails, the style is too plain.
-4. **Is it distinct from nearest neighbors?**
+4. **Is it distinct from its nearest kept and nearest cut neighbour?** Name both.
 5. **Does empty space work hard?** Or is the frame crowded without reason?
 6. **Render on curved and boxy tracks** — a style that only sings on one shape is unfinished.
 
