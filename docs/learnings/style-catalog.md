@@ -48,9 +48,10 @@ Second registry, `scripts/ground-art.py`. Not part of `make render`. Elevation c
 
 | Style | What it does |
 |---|---|
-| `breath` | Distance × elevation, low on the page. Wash under the line, thick ink on sustained climbs |
+| `breath` | Distance × elevation, low on the page. Thick ink on sustained climbs, draining down |
 | `terrace` | The map shape stepped onto shelves keyed to elevation. This is the `elevation-terrace` idea, kept out of the lat/lon signatures |
 | `stone` | Plan-view shadow with the same stroke lifted by elevation |
+| `rubbing` | Paper laid over the ground and rubbed: climbs catch dark, the flat stays a bare groove. |
 
 ## Time
 
@@ -58,10 +59,12 @@ Fourth registry, `scripts/time-art.py`. Not part of `make render`. Timestamps co
 
 | Style | What it does |
 |---|---|
-| `ma` | Stops as stones sized by dwell; motion a hair |
+| `ma` | Stops as ink pools sized by dwell; motion a hair |
 | `score` | Clock time across, compass heading as pitch; rests are paper |
 | `kintsugi` | Gold only on signal dropouts, judged against the local pace |
 | `chladni` | The run's two strongest speed rhythms pick square-plate modes; sand on the nodal lines |
+| `study` | The slowest stretch finished in ink; the rest a few searching lines that stop early. |
+| `canal` | The route above still water. An even pace keeps its echo whole; stops and surges break it. |
 
 ## Series
 

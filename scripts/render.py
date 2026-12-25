@@ -24,6 +24,7 @@ from matplotlib.figure import Figure  # noqa: E402
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PREVIEW_LONG_SIDE_PX = 1024
 FULL_DPI = 300
+SKIPPED = 3
 
 
 def _load(filename: str, module_name: str) -> ModuleType:
@@ -111,7 +112,11 @@ def main() -> None:
     if args.seed is None or args.params is None or args.out is None or not args.inputs:
         parser.error("--seed, --params, --out and --inputs are required")
     params = json.loads(args.params.read_text())
-    print(render(args.seed, params, args.inputs[0], args.out, args.size))
+    try:
+        print(render(args.seed, params, args.inputs[0], args.out, args.size))
+    except ground_art.TooFlatError as flat:
+        print(f"{params['style']} skipped: {flat}", file=sys.stderr)
+        sys.exit(SKIPPED)
 
 
 if __name__ == "__main__":

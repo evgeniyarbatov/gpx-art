@@ -7,10 +7,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
+from ink import HEIGHT, SQUARE, STEP_PX, WIDTH, Sheet, brush_path, fit, noise, smoothstep
 from matplotlib.axes import Axes
-from matplotlib.collections import LineCollection
 from matplotlib.figure import Figure
-from matplotlib.patches import Polygon
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from utils import get_df, get_files, kept_styles
 
 plt.switch_backend("Agg")
@@ -168,57 +168,34 @@ def _fit(ax: Axes, xs: FloatArray, ys: FloatArray, pad_ratio: float = 0.12) -> N
     ax.set_aspect("equal")
 
 
-def _segments(xs: FloatArray, ys: FloatArray, keep: npt.NDArray[np.bool_]) -> list[FloatArray]:
-    return [np.array([[xs[i], ys[i]], [xs[i + 1], ys[i + 1]]]) for i in np.where(keep)[0]]
-
-
-def _stone(rng: np.random.Generator, cx: float, cy: float, r: float) -> npt.NDArray[np.float64]:
-    theta = np.linspace(0, 2 * np.pi, 48, endpoint=False)
-    wobble = 1.0 + 0.12 * np.convolve(
-        np.pad(rng.normal(0, 1, 48), 3, mode="wrap"), np.ones(7) / 7, "valid"
-    )
-    flat = float(rng.uniform(0.62, 0.85))
-    tilt = float(rng.uniform(0, np.pi))
-    ex, ey = r * wobble * np.cos(theta), r * wobble * flat * np.sin(theta)
-    return np.column_stack(
-        [cx + ex * np.cos(tilt) - ey * np.sin(tilt), cy + ex * np.sin(tilt) + ey * np.cos(tilt)]
-    )
+def moving_runs(keep: npt.NDArray[np.bool_]) -> list[tuple[int, int]]:
+    """First and last point of each unbroken run of kept segments."""
+    edge = np.flatnonzero(np.diff(np.concatenate([[False], keep, [False]]).astype(int)))
+    return [(int(a), int(b)) for a, b in edge.reshape(-1, 2)]
 
 
 @style("ma")
 def ma(track: Track) -> tuple[Figure, str]:
-    """The rests are the marks: each stop a stone sized by how long you stood; motion a hair."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = _blank(bg, (8, 8))
+    """The rests are the marks: each stop a pool sized by how long you stood; motion a hair."""
     xs, ys = track.xy
+    page = fit(xs, ys, (0.14, 0.14, 0.86, 0.86), SQUARE)
     rests = stops(track)
-    resting = np.zeros(len(xs) - 1, dtype=bool)
+    moving = np.ones(len(xs) - 1, dtype=bool)
     for s in rests:
-        resting[s.first : s.last] = True
-    ax.add_collection(
-        LineCollection(_segments(xs, ys, ~resting), colors=ink, linewidths=0.25, alpha=0.22)
-    )
-    extent = max(float(np.ptp(xs)), float(np.ptp(ys)), 1.0)
-    rng = np.random.default_rng(3)
-    for s in sorted(rests, key=lambda s: -s.seconds):
-        cx = float(xs[s.first : s.last + 1].mean())
-        cy = float(ys[s.first : s.last + 1].mean())
+        moving[s.first : s.last] = False
+    sheet = Sheet(3, SQUARE)
+    for a, b in moving_runs(moving):
+        sheet.stroke(brush_path(page[a : b + 1])[0], 1.0, 0.42)
+    for s in rests:
+        x, y = page[s.first : s.last + 1].mean(axis=0)
         weight = float(np.clip(np.log1p(s.seconds / 20.0) / np.log1p(30.0), 0.0, 1.0))
-        r = extent * (0.006 + 0.03 * weight)
-        ax.add_patch(
-            Polygon(_stone(rng, cx, cy, r * 1.5), closed=True, facecolor=ink, alpha=0.05, lw=0)
-        )
-        ax.add_patch(
-            Polygon(
-                _stone(rng, cx, cy, r),
-                closed=True,
-                facecolor=ink,
-                alpha=0.45 + 0.5 * weight,
-                lw=0,
-            )
-        )
-    _fit(ax, xs, ys, 0.12)
-    return fig, bg
+        radius = 13 + 92 * weight**1.4
+        sheet.pool(x, y, radius * 1.45, 0.06 + 0.12 * weight)
+        for _ in range(3):
+            dx, dy = sheet.rng.normal(0, radius * 0.14, 2)
+            sheet.pool(x + dx, y + dy, radius * sheet.rng.uniform(0.8, 1.05), 0.3 + 0.5 * weight)
+    sheet.bleed(reach=6.0, depth=2.8)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("score")
@@ -261,47 +238,30 @@ def score(track: Track) -> tuple[Figure, str]:
 @style("kintsugi")
 def kintsugi(track: Track) -> tuple[Figure, str]:
     """Gold only in the repair: where the body went on and the satellite fell silent."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = _blank(bg, (8, 8))
     xs, ys = track.xy
+    page = fit(xs, ys, (0.13, 0.13, 0.87, 0.87), SQUARE)
     gaps = signal_gaps(track)
     whole = np.ones(len(xs) - 1, dtype=bool)
     whole[gaps] = False
     pressure = turn_pressure(xs, ys)
-    keep = np.where(whole)[0]
-    ax.add_collection(
-        LineCollection(
-            _segments(xs, ys, whole),
-            colors=ink,
-            linewidths=[0.5 + 1.6 * float(pressure[i]) for i in keep],
-            alpha=0.8,
-            capstyle="round",
-        )
-    )
-    extent = max(float(np.ptp(xs)), float(np.ptp(ys)), 1.0)
-    rng = np.random.default_rng(9)
+    sheet, lacquer = Sheet(9, SQUARE), Sheet(10, SQUARE)
+    for a, b in moving_runs(whole):
+        path, source = brush_path(page[a : b + 1])
+        press = np.interp(source, np.arange(b - a) + 0.5, pressure[a:b])
+        thirst = gaussian_filter1d(sheet.rng.standard_normal(len(path)), 160 / STEP_PX)
+        thirst = thirst / (np.abs(thirst).max() + 1e-9)
+        sheet.stroke(path, 2.4 + 9 * press, 0.85 + 0.35 * thirst)
     for i in gaps:
-        a, b = np.array([xs[i], ys[i]]), np.array([xs[i + 1], ys[i + 1]])
-        length = float(np.linalg.norm(b - a))
-        n = max(4, int(length / (extent * 0.01)))
-        t = np.linspace(0, 1, n)
-        normal = np.array([a[1] - b[1], b[0] - a[0]]) / (length + 1e-9)
+        chord, _ = brush_path(page[i : i + 2])
         # a crack wanders; the lacquer follows it rather than the chord
-        jag = np.cumsum(rng.normal(0, 1, n))
-        jag = (jag - np.linspace(jag[0], jag[-1], n)) * extent * 0.0025
-        crack = a + np.outer(t, b - a) + np.outer(jag, normal)
-        env = attack_release(n - 1, 0.4)
-        for k in range(n - 1):
-            ax.plot(
-                crack[k : k + 2, 0],
-                crack[k : k + 2, 1],
-                color=GOLD,
-                lw=1.0 + 2.2 * env[k],
-                alpha=0.95,
-                solid_capstyle="round",
-            )
-    _fit(ax, xs, ys, 0.12)
-    return fig, bg
+        jag = gaussian_filter1d(np.cumsum(lacquer.rng.standard_normal(len(chord))), 6 / STEP_PX)
+        jag = (jag - np.linspace(jag[0], jag[-1], len(chord))) * 1.1
+        side = page[i + 1] - page[i]
+        normal = np.array([-side[1], side[0]]) / (np.linalg.norm(side) + 1e-9)
+        env = attack_release(len(chord), 0.4)
+        bead = min(1.0, len(chord) * STEP_PX / 160)
+        lacquer.stroke(chord + np.outer(jag, normal), 3 + 7 * env * bead, 1.15)
+    return sheet.figure(SUMI_WASH, SUMI_INK, over=(lacquer, GOLD)), SUMI_WASH
 
 
 def plate_modes(limit: int = 8) -> list[tuple[int, int]]:
@@ -371,6 +331,140 @@ def chladni(track: Track) -> tuple[Figure, str]:
 def save_figure(fig: Figure, filename: str, bg: str) -> None:
     fig.savefig(filename, dpi=300, facecolor=bg, edgecolor="none")
     plt.close(fig)
+
+
+def moving_speed(track: Track) -> FloatArray:
+    """Per point: speed while moving, with stops bridged by the pace either side of them."""
+    dist, dt = track.steps
+    speed = dist / np.maximum(dt, 1e-9)
+    moving = np.ones(len(speed), dtype=bool)
+    for stop in stops(track):
+        moving[stop.first : stop.last] = False
+    if not moving.any():
+        moving[:] = True
+    at = np.arange(len(speed)) + 0.5
+    return np.interp(np.arange(len(track.t)), at[moving], np.minimum(speed, 12.0)[moving])
+
+
+def slowest_stretch(speed: FloatArray, share: float) -> tuple[int, int]:
+    """The run of samples, a given share of the whole, with the lowest mean speed."""
+    n = max(int(len(speed) * share), 2)
+    total = np.concatenate([[0.0], np.cumsum(speed)])
+    first = int(np.argmin(total[n:] - total[:-n]))
+    return first, first + n
+
+
+@style("study")
+def study(track: Track) -> tuple[Figure, str]:
+    """The hardest stretch is finished; the rest is a few searching lines that stop early."""
+    x, y = track.xy
+    page = fit(x, y)
+    path, source = brush_path(page)
+    at = np.arange(len(x))
+    pace = gaussian_filter1d(np.interp(source, at, moving_speed(track)), len(path) / 60)
+    share, whole = 0.16, float(np.ptp(path, axis=0).max())
+    first, last = slowest_stretch(pace, share)
+    while np.ptp(path[first:last], axis=0).max() > 0.42 * whole and share > 0.03:
+        share *= 0.85
+        first, last = slowest_stretch(pace, share)
+    sheet = Sheet(int(track.t[-1]) % 9973)
+    rng = sheet.rng
+
+    for soften, reach in ((70.0, 0.95), (30.0, 0.6), (11.0, 0.32)):
+        guess = gaussian_filter1d(path, soften / STEP_PX, axis=0, mode="nearest")
+        sway = gaussian_filter1d(rng.standard_normal(guess.shape), 90 / STEP_PX, axis=0)
+        guess = guess + sway / sway.std() * 3.0
+        for line in (guess[last - 20 :], guess[: first + 20][::-1]):
+            line = line[: int(len(line) * reach * rng.uniform(0.75, 1.0))]
+            start = 0
+            while start < len(line) - 20:
+                end = min(start + int(rng.uniform(180, 620) / STEP_PX), len(line))
+                fade = 1 - np.arange(start, end) / len(line)
+                env = attack_release(end - start, 0.35)
+                sheet.stroke(line[start:end], 1.2 + 1.5 * env * fade, 0.55 + 0.4 * fade * env)
+                start = end + int(rng.uniform(20, 110) / STEP_PX)
+
+    done = path[first:last]
+    turn = np.interp(source, at[:-1] + 0.5, turn_pressure(x, y))[first:last]
+    slow = 1 - (pace[first:last] - pace.min()) / max(float(np.ptp(pace)), 1e-9)
+    tangent = np.gradient(gaussian_filter1d(done, 12, axis=0), axis=0)
+    normal = np.column_stack([-tangent[:, 1], tangent[:, 0]])
+    normal /= np.linalg.norm(normal, axis=1, keepdims=True) + 1e-9
+    env = attack_release(len(done), 0.3)
+    lean = noise(rng, (1, len(done)), (0, 70 / STEP_PX))[0]
+    i = 0
+    while i < len(done):
+        size = (14 + 46 * slow[i] * lean[i]) * env[i]
+        spot = done[i] + normal[i] * (size * 0.8 + 6)
+        sheet.pool(spot[0], spot[1], size * rng.uniform(0.7, 1.2) + 3, 0.08 + 0.2 * lean[i])
+        i += int(rng.uniform(20, 46) / STEP_PX)
+    press = np.clip(0.25 * slow + 0.65 * turn + 0.5 * lean - 0.2, 0, 1)
+    sheet.stroke(done, 1.6 + env * 17 * press, 0.55 + 0.55 * press)
+    for gap in (9.0, 17.0):
+        cut = rng.integers(0, len(done) // 3, 2)
+        side = (done - normal * (gap + 9 * press[:, None]))[cut[0] : len(done) - cut[1]]
+        sheet.stroke(side, 0.8 + 1.2 * attack_release(len(side)), 0.62)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
+
+
+def level(x: FloatArray, y: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Turn the route so its long axis lies along the page."""
+    points = np.column_stack([x - x.mean(), y - y.mean()])
+    axes = np.linalg.svd(points, full_matrices=False)[2]
+    if axes[0, 0] < 0:
+        axes[0] = -axes[0]
+    along, across = points @ axes[0], points @ np.array([-axes[0, 1], axes[0, 0]])
+    return along, across
+
+
+def unsteadiness(track: Track) -> FloatArray:
+    """Per point: how far the body was from an even pace, stops included. 0 steady, 1 broken."""
+    dist, dt = track.steps
+    speed = dist / np.maximum(dt, 1e-9)
+    usual = float(np.median(speed[speed > 0.4])) if (speed > 0.4).any() else 1.0
+    swing = np.clip(np.abs(speed / usual - 1) / 0.8, 0, 1)
+    for stop in stops(track):
+        swing[stop.first : stop.last] = 1.0
+    return np.interp(np.arange(len(track.t)), np.arange(len(swing)) + 0.5, swing)
+
+
+@style("canal")
+def canal(track: Track) -> tuple[Figure, str]:
+    """The route above still water: an even pace keeps its echo whole, stops and surges break it."""
+    x, y = level(*track.xy)
+    path, source = brush_path(fit(x, y, (0.1, 0.1, 0.9, 0.49)))
+    at = np.arange(len(x))
+    turn = np.interp(source, at[:-1] + 0.5, turn_pressure(x, y))
+    broken = gaussian_filter1d(np.interp(source, at, unsteadiness(track)), 26 / STEP_PX)
+    sheet = Sheet(int(track.t[-1]) % 9973)
+    rng = sheet.rng
+
+    start = 0
+    while start < len(path) - 8:
+        end = min(start + int(rng.uniform(400, 900) / STEP_PX), len(path))
+        spent = np.linspace(0, 1, end - start)
+        sheet.stroke(path[start:end], 2.2 + 11 * turn[start:end], 1.05 - 0.45 * spent**2)
+        start = end - 3 if end < len(path) else end
+
+    rows, cols, dist, step = sheet.nearest(path, 60.0)
+    mass, swing = np.zeros((HEIGHT, WIDTH)), np.zeros((HEIGHT, WIDTH))
+    near = np.exp(-((dist / 25) ** 2))
+    mass[rows, cols], swing[rows, cols] = near, near * broken[step]
+    swing = gaussian_filter(swing, 14) / (gaussian_filter(mass, 14) + 1e-3)
+
+    water = float(path[:, 1].max()) + 26
+    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(float)
+    depth = yy - water
+    above = water - depth / 0.86
+    ripple = noise(rng, (HEIGHT, WIDTH), (4.5, 70.0)) - 0.5
+    trouble = map_coordinates(swing, [above, xx], order=1)
+    shift = ripple * (5 + 170 * trouble) * np.clip(depth / 120, 0.25, 1)
+    echo = map_coordinates(gaussian_filter(sheet.tone, (0.8, 2.0)), [above, xx + shift], order=1)
+    glint = noise(rng, (HEIGHT, WIDTH), (3.0, 46.0))
+    lit = smoothstep((glint - 0.05 - 0.66 * trouble) / 0.12)
+    below = depth > 0
+    sheet.tone[below] = (echo * lit * (0.62 + 0.36 * sheet.tooth))[below]
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 def create_art(gpx_filename: str, image_filename: str, style_name: str) -> None:

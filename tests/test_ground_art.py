@@ -82,12 +82,27 @@ class TestGroundArt(unittest.TestCase):
             np.full(20, 50.0),
             np.linspace(0, 5000, 20),
         )
-        for name in ("breath", "terrace", "stone"):
-            for track in (climb, flat):
-                fig, bg = ground.STYLES[name](track)
-                self.assertEqual(bg, "#f7f4ee")
-                self.assertGreater(len(fig.axes), 0)
-                ground.plt.close(fig)
+        for name, track in (
+            ("breath", climb),
+            ("stone", climb),
+            ("terrace", climb),
+            ("terrace", flat),
+        ):
+            fig, bg = ground.STYLES[name](track)
+            self.assertEqual(bg, "#f7f4ee")
+            self.assertGreater(len(fig.axes), 0)
+            ground.plt.close(fig)
+        for name in ("breath", "stone"):
+            with self.assertRaises(ground.TooFlatError):
+                ground.STYLES[name](flat)
+
+    def test_an_altimeter_jump_at_the_start_is_not_a_hill(self) -> None:
+        dist = np.linspace(0, 8000, 800)
+        elev = np.full(800, 20.0)
+        elev[:4] = 700.0
+        track = ground.Track(np.linspace(103.8, 103.87, 800), np.full(800, 22.3), elev, dist)
+        with self.assertRaises(ground.TooFlatError):
+            ground.hilly(track)
 
     def test_create_art_writes_a_png(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

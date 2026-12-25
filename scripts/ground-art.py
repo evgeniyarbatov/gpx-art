@@ -5,9 +5,11 @@ from collections.abc import Callable
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
+from ink import HEIGHT, SQUARE, STEP_PX, WIDTH, Sheet, brush_path, fit, noise, smoothstep
 from matplotlib.axes import Axes
-from matplotlib.collections import PolyCollection
 from matplotlib.figure import Figure
+from scipy.ndimage import gaussian_filter1d, map_coordinates, median_filter
+from scipy.spatial import cKDTree
 from utils import get_df, get_files, kept_styles
 
 plt.switch_backend("Agg")
@@ -17,11 +19,18 @@ StyleFunc = Callable[["Track"], tuple[Figure, str]]
 
 SUMI_INK = "#1a1a1a"
 SUMI_WASH = "#f7f4ee"
+MIN_RELIEF_M = 40.0
+ALTIMETER_SETTLE_M = 500.0
+WIDE = (2400, 1600)
 
 STYLES: dict[str, StyleFunc] = {}
 
 
 class NoElevationError(ValueError):
+    pass
+
+
+class TooFlatError(ValueError):
     pass
 
 
@@ -172,21 +181,6 @@ def _blank(bg: str, figsize: tuple[float, float]) -> tuple[Figure, Axes]:
     return fig, ax
 
 
-def _crest(
-    ax: Axes, x: FloatArray, y: FloatArray, pressure: FloatArray, scale: float, color: str
-) -> None:
-    if len(x) < 2 or float(np.max(pressure)) < 0.04:
-        return
-    top = y + pressure * scale
-    ax.fill(
-        np.concatenate([x, x[::-1]]),
-        np.concatenate([y, top[::-1]]),
-        color=color,
-        alpha=0.92,
-        linewidth=0,
-    )
-
-
 def _stroke(
     ax: Axes,
     xs: FloatArray | list[float],
@@ -220,39 +214,70 @@ def _prepare(track: Track, n: int, smooth_m: float) -> Track:
     return Track(sampled.lon, sampled.lat, elev, sampled.dist)
 
 
+def settle_ends(elev: FloatArray, spacing: float) -> FloatArray:
+    """Level off a jump steeper than any runnable slope near the start or the end."""
+    out = elev.copy()
+    near = max(int(ALTIMETER_SETTLE_M / spacing), 1)
+    cliff = np.flatnonzero(np.abs(np.diff(out)) > max(0.6 * spacing, 6.0))
+    head, tail = cliff[cliff < near], cliff[cliff >= len(out) - 1 - near]
+    if len(head):
+        out[: head[-1] + 1] = out[head[-1] + 1]
+    if len(tail):
+        out[tail[0] + 1 :] = out[tail[0]]
+    return out
+
+
+def hilly(track: Track) -> tuple[Track, float]:
+    """The track with its elevation settled, and its relief; refuses one with no hills to draw."""
+    even = resample(track, 1500)
+    spacing = max(float(np.ptp(even.dist)) / (len(even.dist) - 1), 1e-6)
+    # a barometer finding its level jumps for a few hundred metres, a hill does not
+    window = min(int(ALTIMETER_SETTLE_M / spacing) | 1, len(even.dist) // 4 | 1)
+    elev = median_filter(settle_ends(even.elev, spacing), window, mode="nearest")
+    path = Track(even.lon, even.lat, smooth_meters(elev, even.dist, 80), even.dist)
+    relief = float(np.ptp(path.elev))
+    if relief < MIN_RELIEF_M:
+        raise TooFlatError(f"{relief:.0f} m of relief, needs {MIN_RELIEF_M:.0f}")
+    return path, relief
+
+
+def climb_press(path: Track, relief: float) -> FloatArray:
+    """Per point: brush pressure on the climbs that make the hill, 1 at 12 percent."""
+    grade = np.gradient(path.elev, _strict_dist(path.dist)) * 100.0
+    settled = smooth_meters(path.elev, path.dist, 300)
+    climbing = np.zeros(len(grade))
+    for a, b in climb_spans(path.dist, settled, 1.5, max(15.0, 0.12 * relief), 200.0):
+        climbing[a : b + 1] = attack_release(b - a + 1, 0.4)
+    press: FloatArray = np.clip(smooth_meters(grade, path.dist, 300) / 12.0, 0, 1) * climbing
+    return press
+
+
 @style("breath")
 def breath(track: Track) -> tuple[Figure, str]:
-    """Distance across, elevation up. Thick on the climbs, mass under the line, sky empty."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = _blank(bg, (12, 8))
-    path = _prepare(track, 1500, 80)
-    dist, elev = path.dist, path.elev
-    relief = float(elev.max() - elev.min())
-    voice = float(np.clip(relief / 600.0, 0.10, 1.0))
-    span = float(dist[-1] - dist[0]) or 1.0
-    x = 0.08 + 0.84 * (dist - dist[0]) / span
-    y = 0.16 + ((elev - float(elev.min())) / (relief + 1e-9)) * 0.40 * voice
-    base = float(y.min()) - 0.03
-    ax.fill(
-        np.concatenate([x, [x[-1], x[0]]]),
-        np.concatenate([y, [base, base]]),
-        color=ink,
-        alpha=0.16,
-        linewidth=0,
-    )
-    _stroke(ax, x, y, ink, 0.9, 0.55)
-    grade = np.gradient(elev, dist) * 100.0
-    grade = smooth_meters(np.nan_to_num(grade), dist, 400)
-    weight = np.clip(grade / 12.0, 0, 1)
-    for a, b in climb_spans(dist, elev):
-        if b - a < 2:
-            continue
-        sl = slice(a, b + 1)
-        env = attack_release(b - a + 1, 0.6)
-        _crest(ax, x[sl], y[sl], weight[sl] * env, 0.02, ink)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    return fig, bg
+    """Distance across, elevation up: the brush presses on the climbs and their ink drains down."""
+    path, relief = hilly(track)
+    press = climb_press(path, relief)
+    width, height = WIDE
+    tall = 0.46 * height * float(np.clip((relief / 500.0) ** 0.5, 0.35, 1.0))
+    x = width * (0.08 + 0.84 * (path.dist - path.dist[0]) / float(np.ptp(path.dist)))
+    y = 0.76 * height - tall * (path.elev - float(path.elev.min())) / relief
+    sheet = Sheet(int(path.dist[-1]) % 9973, WIDE)
+
+    cols = np.arange(int(x[0]), int(x[-1]))
+    line = np.interp(cols, x, y)
+    held = gaussian_filter1d(np.interp(cols, x, press), 14)
+    deep = np.arange(height)[:, None] - line + 26 * (sheet.cloud[:, cols] - 0.5)
+    drain = 34 + 230 * held
+    body = np.exp(-np.maximum(deep, 0) / drain) * smoothstep(deep / 5)
+    ends = np.minimum(1, np.minimum(np.arange(len(cols)), np.arange(len(cols))[::-1]) / 60)
+    sheet.water[:, cols] += body * (0.1 + 0.55 * held) * ends
+    sheet.water *= smoothstep((0.95 - np.arange(height)[:, None] / height) / 0.16)
+    sheet.bleed(reach=6.0, depth=1.5)
+
+    stroke, source = brush_path(np.column_stack([x, y]), 4.0)
+    force = np.interp(source, np.arange(len(x)), press)
+    sheet.stroke(stroke, 1.4 + 19 * force**1.2, 0.5 + 0.6 * force)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("terrace")
@@ -293,47 +318,86 @@ def terrace(track: Track) -> tuple[Figure, str]:
 
 @style("stone")
 def stone(track: Track) -> tuple[Figure, str]:
-    """Plan-view shadow, the same stroke lifted by elevation."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = _blank(bg, (8, 8))
-    path = _prepare(track, 900, 80)
+    """The route lifted off its own shadow: height is true to the hill, cloth hangs between."""
+    path, relief = hilly(track)
     x, y = local_xy(path.lon, path.lat)
-    z = path.elev - float(path.elev.min())
-    span_xy = max(float(x.max() - x.min()), float(y.max() - y.min()), 1.0)
-    span_z = max(float(z.max()), 1.0)
-    exag = 0.48 * span_xy / span_z
-    depth = 0.62
-    shadow_x, shadow_y = x, y * depth
-    lift_x = x + z * exag * 0.18
-    lift_y = y * depth + z * exag
-    verts = [
-        [
-            (float(shadow_x[i]), float(shadow_y[i])),
-            (float(shadow_x[i + 1]), float(shadow_y[i + 1])),
-            (float(lift_x[i + 1]), float(lift_y[i + 1])),
-            (float(lift_x[i]), float(lift_y[i])),
-        ]
-        for i in range(len(x) - 1)
-    ]
-    ax.add_collection(PolyCollection(verts, facecolors=ink, edgecolors="none", alpha=0.03))
-    _stroke(ax, shadow_x, shadow_y, ink, 0.8, 0.22)
-    grade = np.gradient(path.elev, path.dist) * 100.0
-    weight = np.clip(smooth_meters(np.nan_to_num(grade), path.dist, 400) / 12.0, 0, 1)
-    for i in range(len(x) - 1):
-        p = float(weight[i])
-        _stroke(ax, lift_x[i : i + 2], lift_y[i : i + 2], ink, 0.6 + p * 3.2, 0.55 + p * 0.4)
-    _fit(
-        ax,
-        np.concatenate([shadow_x, lift_x]),
-        np.concatenate([shadow_y, lift_y]),
-        0.1,
+    span = max(float(np.ptp(x)), float(np.ptp(y)), 1.0)
+    rise = (path.elev - float(path.elev.min())) / relief
+    rise = rise * span * 0.5 * float(np.clip((relief / 500.0) ** 0.5, 0.25, 1.0))
+    flat_x, flat_y = x, y * 0.62
+    lift_x, lift_y = x + rise * 0.18, flat_y + rise
+    page = fit(
+        np.concatenate([flat_x, lift_x]),
+        np.concatenate([flat_y, lift_y]),
+        (0.13, 0.13, 0.87, 0.87),
+        SQUARE,
     )
-    return fig, bg
+    shadow, lifted = page[: len(x)], page[len(x) :]
+    sheet = Sheet(int(path.dist[-1]) % 9973, SQUARE)
+
+    top, source = brush_path(lifted, 4.0)
+    at = np.arange(len(x))
+    foot = np.column_stack([np.interp(source, at, shadow[:, k]) for k in (0, 1)])
+    drop = np.linspace(0, 1, 900)[:, None, None]
+    cloth = (top + (foot - top) * drop).reshape(-1, 2)
+    fall = np.hypot(*(foot - top).T)
+    ink = np.outer(1.15 - drop[:, 0, 0], fall / 900).ravel()
+    cells = np.round(cloth).astype(int)
+    inside = ((cells >= 0) & (cells < SQUARE[0])).all(axis=1)
+    np.add.at(sheet.water, (cells[inside, 1], cells[inside, 0]), 0.11 * ink[inside])
+    sheet.bleed(reach=4.0, depth=1.5)
+
+    sheet.stroke(brush_path(shadow, 8.0)[0], 1.3, 0.5)
+    force = np.interp(source, at, climb_press(path, relief))
+    sheet.stroke(top, 1.8 + 15 * force**1.2, 0.6 + 0.5 * force)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 def save_figure(fig: Figure, filename: str, bg: str) -> None:
     fig.savefig(filename, dpi=300, facecolor=bg, edgecolor="none")
     plt.close(fig)
+
+
+def climb_catch(track: Track) -> FloatArray:
+    """Per point: how hard the ground pushes back, 0 on the flat or going down, 1 on steep climbs."""
+    even = resample(track, 1200)
+    elev = smooth_meters(even.elev, even.dist, 160.0)
+    grade = np.gradient(elev, _strict_dist(even.dist))
+    steep = float(np.clip(np.percentile(grade, 93), 0.018, 0.1))
+    return np.interp(track.dist, even.dist, np.clip(grade / steep, 0, 1))
+
+
+@style("rubbing")
+def rubbing(track: Track) -> tuple[Figure, str]:
+    """Paper laid over the ground and rubbed: climbs catch dark, the flat stays a bare groove."""
+    path, source = brush_path(
+        fit(track.lon * np.cos(np.radians(track.lat.mean())), track.lat, (0.17, 0.17, 0.83, 0.83))
+    )
+    catch = gaussian_filter1d(
+        np.interp(source, np.arange(len(track.lon)), climb_catch(track)), 14 / STEP_PX
+    )
+    tree = cKDTree(path)
+    catch = np.array([catch[near].max() for near in tree.query_ball_point(path, 9.0)])
+
+    sheet = Sheet(int(track.dist[-1]) % 9973)
+    rng = sheet.rng
+    shape = (HEIGHT, WIDTH)
+    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(float)
+    dist, step = tree.query(np.column_stack([xx.ravel(), yy.ravel()]), workers=-1)
+    dist, push = np.asarray(dist).reshape(shape), catch[step].reshape(shape)
+
+    sweep = noise(rng, shape, (5.0, 120.0))
+    sweep = map_coordinates(sweep, [yy + 0.45 * xx, xx], order=1, mode="wrap")
+    reach = 120 + 110 * (sheet.cloud - 0.5) + 170 * (sweep - 0.5)
+    hand = smoothstep((reach - dist) / 90) * (0.55 + 0.6 * sweep)
+
+    ridge = 9 + 34 * push
+    raised = push * np.exp(-((dist / ridge) ** 4))
+    groove = (1 - push) * np.exp(-((dist / 6.5) ** 4))
+    drape = push * np.exp(-(((dist - ridge * 1.35) / (0.3 * ridge)) ** 2))
+    relief = 0.3 + 0.95 * raised - 0.6 * groove - 0.22 * drape
+    sheet.tone = 0.96 * smoothstep((hand * relief - 0.62 * sheet.tooth + 0.02) / 0.14)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 def create_art(gpx_filename: str, image_filename: str, style_name: str) -> None:
@@ -348,7 +412,11 @@ def create_art(gpx_filename: str, image_filename: str, style_name: str) -> None:
     if len(track.lon) < 2:
         print(f"Not enough GPS points in {gpx_filename}")
         return
-    fig, bg = STYLES[style_name](track)
+    try:
+        fig, bg = STYLES[style_name](track)
+    except TooFlatError as flat:
+        print(f"Skipped {style_name}: {gpx_filename} has {flat}")
+        return
     save_figure(fig, image_filename, bg)
     print(f"Created {style_name}: {image_filename}")
 

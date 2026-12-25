@@ -79,7 +79,7 @@ class TestTimeArt(unittest.TestCase):
             fig, bg = time_art.STYLES[name](track)
             self.assertEqual(bg, time_art.SUMI_WASH, name)
             ax = fig.axes[0]
-            self.assertTrue(ax.collections or ax.patches or ax.lines, name)
+            self.assertTrue(ax.collections or ax.patches or ax.lines or ax.images, name)
 
 
 if __name__ == "__main__":

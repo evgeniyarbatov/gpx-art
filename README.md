@@ -23,7 +23,7 @@ The Vietnam Mountain Marathon 100-mile course: first as the GPS line, then in ea
 </tr>
 <tr>
 <td width="33%" align="center" valign="top"><a href="docs/gallery/painting.png"><img src="docs/gallery/painting.png" alt="The same route in the painting style: blots of ink wash" width="100%"></a><br><sub><b>painting</b><br>blots of ink wash</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/scaffold.png"><img src="docs/gallery/scaffold.png" alt="The same route in the scaffold style: wireframe hung from a midline" width="100%"></a><br><sub><b>scaffold</b><br>wireframe hung from a midline</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/scaffold.png"><img src="docs/gallery/scaffold.png" alt="The same route in the scaffold style: route propped on a ground line" width="100%"></a><br><sub><b>scaffold</b><br>route propped on a ground line</sub></td>
 <td width="33%" align="center" valign="top"><a href="docs/gallery/network.png"><img src="docs/gallery/network.png" alt="The same route in the network style: waypoints wired to their neighbours" width="100%"></a><br><sub><b>network</b><br>waypoints wired to their neighbours</sub></td>
 </tr>
 <tr>
@@ -95,9 +95,10 @@ make render-ground                              # whatever is in gpx/
 
 | Style | What it draws |
 |---|---|
-| `breath` | Distance across, elevation up. Heavier ink on the climbs. |
+| `breath` | Distance across, elevation up. The brush presses on the climbs and the ink drains down. Skips runs under 40 m of relief. |
 | `terrace` | The map cut into shelves keyed to elevation. |
-| `stone` | The route as a shadow, the same line lifted by elevation. |
+| `stone` | The route lifted off its own shadow, as high as the hill was. Skips runs under 40 m of relief. |
+| `rubbing` | Paper laid over the ground and rubbed: climbs catch dark, the flat stays a bare groove. |
 
 ### Time
 
@@ -109,10 +110,12 @@ make render-time                                # whatever is in gpx/
 
 | Style | What it draws |
 |---|---|
-| `ma` | Each stop a stone sized by how long you stood; the moving line a hair. |
+| `ma` | Each stop a pool sized by how long you stood; the moving line a hair. |
 | `score` | Clock time across, compass heading as pitch; each straight is a held note, rests are paper. |
 | `kintsugi` | Gold only where the signal dropped while you kept moving. Most tracks have none. |
 | `chladni` | The run's two strongest rhythms drive a square plate; sand settles on the still lines. |
+| `study` | The slowest stretch finished in ink; the rest a few searching lines that stop early. |
+| `canal` | The route above still water. An even pace keeps its echo whole; stops and surges break it. |
 
 ### Series
 

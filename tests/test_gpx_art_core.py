@@ -152,6 +152,13 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestEvenPath(unittest.TestCase):
+    def test_a_long_straight_gets_as_many_points_as_its_length(self) -> None:
+        lons, lats = gpx_art.even_path(np.array([0.0, 0.1, 0.2, 1.2]), np.zeros(4), n=121)
+        self.assertEqual(int((lons >= 0.2 - 1e-9).sum()), 101)
+        self.assertEqual(float(np.ptp(lats)), 0.0)
+
+
 class TestSuminagashi(unittest.TestCase):
     def test_drop_pushes_rings_out_by_its_area(self) -> None:
         theta = np.linspace(0, 2 * np.pi, 64, endpoint=False)
@@ -173,4 +180,5 @@ class TestSuminagashi(unittest.TestCase):
         lats = 10.8 + 0.002 * np.sin(np.linspace(0, 3, len(lons)))
         fig, bg = gpx_art.suminagashi(lons, lats)
         self.assertEqual(bg, gpx_art.SUMI_WASH)
-        self.assertGreater(len(fig.axes[0].patches), 8)
+        page = np.asarray(fig.axes[0].images[0].get_array())
+        self.assertGreater(float((page.mean(axis=-1) < 0.4).mean()), 0.002)

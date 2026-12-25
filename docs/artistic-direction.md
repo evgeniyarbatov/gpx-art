@@ -32,17 +32,18 @@ If a style needs a paragraph of apology to explain the image, it is not ready.
 
 ## Design grammar (code ↔ feeling)
 
-Shared helpers in `gpx-art.py` encode the grammar. Prefer them over one-off loops so families stay coherent.
+Shared helpers in `gpx-art.py` and `ink.py` encode the grammar. Prefer them over one-off loops so families stay coherent.
 
 | Helper | Artistic role |
 |---|---|
 | `turn_pressure` | Thick where the route turns (fude pressure) |
 | `pace_weights` | Thick where the body slows |
-| `phrase_bounds` | Split the walk into brush phrases at long segments |
 | `attack_release` | Sin envelope: soft start, full mid, soft exit |
 | `path_normals` | Bleed, fray, and offset *across* the stroke |
 | `flow_path` | Organic mid-density path |
 | `ink_stroke` | Rounded contact with paper |
+| `ink.Sheet.stroke` | Brush that catches on the paper's tooth and runs dry |
+| `ink.Sheet.pool`, `bleed` | Wet ink that creeps along the fibres |
 
 **Composition defaults**
 
@@ -75,12 +76,14 @@ Shared helpers in `gpx-art.py` encode the grammar. Prefer them over one-off loop
 
 ### Time
 
-`ma`, `score`, `kintsugi`, `chladni` — in `scripts/time-art.py`. The axis is the clock, not the plan.
+`ma`, `score`, `kintsugi`, `chladni`, `study`, `canal` — in `scripts/time-art.py`. The axis is the clock, not the plan.
 
-- `ma` spends ink on rests; the moving line is a hair. Stones must not read as evenly spaced dots.
+- `ma` spends ink on rests; the moving line is a hair. Pools must not read as evenly spaced dots.
 - `score` is notation: heading is pitch, duration is length. A pace chart or a route profile is the failure.
 - `kintsugi` puts gold only on real dropouts, judged against the pace around the gap. Gold on most tracks is the failure.
 - `chladni` must change figure from run to run; a bare grid means two rhythms cancelled.
+- `study` finishes one passage and leaves the rest open. Two finished passages is the failure.
+- `canal` breaks the echo only where the pace broke. A clean mirror on an uneven run is the failure.
 
 ### Series
 
@@ -94,9 +97,9 @@ Shared helpers in `gpx-art.py` encode the grammar. Prefer them over one-off loop
 
 ### Ground
 
-`breath`, `terrace`, `stone` — in `scripts/ground-art.py`, not the lat/lon registry.
+`breath`, `terrace`, `stone`, `rubbing` — in `scripts/ground-art.py`, not the lat/lon registry.
 
-Elevation chooses the axes (`breath`), the shelf (`terrace`), or the lift off the plan-view shadow (`stone`). Same ink and paper. A color ramp of height is still a failure.
+Elevation chooses the axes (`breath`), the shelf (`terrace`), the lift off the plan-view shadow (`stone`), or how hard the ground catches the ink (`rubbing`). Same ink and paper. A color ramp of height is still a failure.
 
 ## Decision checklist for a new or revised style
 

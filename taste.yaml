@@ -72,14 +72,17 @@ lanes:
       breath: distance by elevation, thick ink on sustained climbs
       terrace: map shape stepped onto shelves keyed to elevation
       stone: plan-view shadow with the stroke lifted by elevation
+      rubbing: rubbed paper, climbs catch dark and the flat is a bare groove
     cut: {}
   time:
     script: time-art.py
     kept:
-      ma: stops as stones sized by dwell, motion a hair
+      ma: stops as ink pools sized by dwell, motion a hair
       score: clock time across, compass heading as pitch
       kintsugi: gold only on real signal dropouts
       chladni: speed rhythms pick square-plate modes, sand on nodal lines
+      study: hardest stretch finished, the rest searching lines that stop early
+      canal: route above water, its echo broken by uneven pace
     cut: {}
   series:
     script: series-art.py

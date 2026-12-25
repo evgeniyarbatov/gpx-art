@@ -42,8 +42,9 @@ uv run python -m unittest tests.test_gpx_art_core.TestGpxArtCore.test_style_deco
 | Path | Role |
 |---|---|
 | `scripts/gpx-art.py` | Style registry + renderer + optional QR |
-| `scripts/ground-art.py` | Elevation styles (`breath`, `terrace`, `stone`) |
-| `scripts/time-art.py` | Timestamp styles (`ma`, `score`, `kintsugi`, `chladni`), stop and signal-gap helpers |
+| `scripts/ground-art.py` | Elevation styles (`breath`, `terrace`, `stone`, `rubbing`) |
+| `scripts/time-art.py` | Timestamp styles (`ma`, `score`, `kintsugi`, `chladni`, `study`, `canal`), stop and signal-gap helpers |
+| `scripts/ink.py` | Ink and paper as pixels (`Sheet`: brush strokes, wet pools, marbling), used by the ink styles in every registry |
 | `scripts/series.py` | Repeated-walk clusters → series GPX |
 | `scripts/series-art.py` | Series styles (`palimpsest`, `desordres`, `remembered-city`, `year-lines`): many walks, one sheet |
 | `scripts/render.py` | One track × one style from a seed (`--list-styles`, `--size preview\|full`) |

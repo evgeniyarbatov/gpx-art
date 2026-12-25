@@ -64,7 +64,7 @@ render-series: setup
 	@uv run python scripts/series-art.py $(SERIES_DIR) $(SERIES_IMAGES_DIR) $(if $(STYLES),--styles $(STYLES),)
 
 ground-file: setup
-	@test -n "$(GPX)" || (echo "Usage: make ground-file GPX=path/to/file.gpx [STYLES=breath,terrace,stone]" && exit 1)
+	@test -n "$(GPX)" || (echo "Usage: make ground-file GPX=path/to/file.gpx [STYLES=breath,terrace,stone,rubbing]" && exit 1)
 	@test -f "$(GPX)" || (echo "GPX file not found: $(GPX)" && exit 1)
 	@mkdir -p $(GROUND_DIR)
 	@tmp=$$(mktemp -d) && cp "$(GPX)" "$$tmp/" && \
@@ -98,8 +98,8 @@ help:
 	@echo "dtwselect     - select GPX files via DTW"
 	@echo "plot          - plot GPX tracks"
 	@echo "render        - render GPX art images"
-	@echo "render-ground - render elevation styles (breath, terrace, stone) from $(GROUND_GPX_DIR) into $(GROUND_DIR)"
-	@echo "render-time   - render timestamp styles (ma, score, kintsugi, chladni) from $(GPX_DIR) into $(TIME_DIR)"
+	@echo "render-ground - render elevation styles (breath, terrace, stone, rubbing) from $(GROUND_GPX_DIR) into $(GROUND_DIR)"
+	@echo "render-time   - render timestamp styles (ma, score, kintsugi, chladni, study, canal) from $(GPX_DIR) into $(TIME_DIR)"
 	@echo "render-series - many walks onto one sheet: make render-series SERIES_DIR=dir [STYLES=palimpsest]"
 	@echo "ground-file   - one GPX through the elevation styles: make ground-file GPX=path [STYLES=breath,stone]"
 	@echo "art           - random + render (default)"

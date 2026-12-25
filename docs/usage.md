@@ -54,8 +54,8 @@ make render
 | `make dtwselect` | Copy diverse GPX files via DTW into `gpx/` |
 | `make plot` | Grid preview of tracks in `gpx/` |
 | `make render` | Render all styles to `images/` |
-| `make render-ground` | Render `breath`, `terrace`, `stone` to `images-ground/` |
-| `make render-time` | Render `ma`, `score`, `kintsugi`, `chladni` from `GPX_DIR` to `images-time/` |
+| `make render-ground` | Render `breath`, `terrace`, `stone`, `rubbing` to `images-ground/` |
+| `make render-time` | Render `ma`, `score`, `kintsugi`, `chladni`, `study`, `canal` from `GPX_DIR` to `images-time/` |
 | `make ground-file` | One GPX through those styles: `make ground-file GPX=path [STYLES=breath,stone]` |
 | `make render-series` | Series styles on a folder of timed GPX: `make render-series SERIES_DIR=dir [STYLES=palimpsest]` → `images-series/` |
 | `make art` | `random` then `render` (default target) |

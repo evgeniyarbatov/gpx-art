@@ -9,9 +9,9 @@ import gpxpy
 import matplotlib.pyplot as plt
 import numpy as np
 import numpy.typing as npt
+from ink import STEP_PX, Sheet, brush_path, fit
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.patches import Circle, Polygon
 from scipy.ndimage import gaussian_filter, map_coordinates
 from utils import get_files, get_lon_lat, kept_styles
 
@@ -148,6 +148,13 @@ def downsample_path(lons: FloatArray, lats: FloatArray, n: int) -> tuple[FloatAr
     return lons[idx], lats[idx]
 
 
+def even_path(lons: FloatArray, lats: FloatArray, n: int = 6000) -> tuple[FloatArray, FloatArray]:
+    """Points spaced evenly along the route, so straights count as much as corners."""
+    dist = np.concatenate([[0.0], np.cumsum(segment_lengths(lons, lats))])
+    grid = np.linspace(0, dist[-1], max(n, len(lons)))
+    return np.interp(grid, dist, lons), np.interp(grid, dist, lats)
+
+
 def pad_limits(ax: Axes, lons: FloatArray, lats: FloatArray, pad_ratio: float = 0.12) -> None:
     """Expand axes so thin/faint styles don't get clipped by tight bbox."""
     extent = path_extent(lons, lats)
@@ -209,14 +216,6 @@ def turn_pressure(xs: FloatArray, ys: FloatArray, smooth: int = 11) -> FloatArra
         pressure = np.convolve(p, np.ones(k) / k, mode="valid")
     result: FloatArray = pressure / (pressure.max() + 1e-12)
     return result
-
-
-def phrase_bounds(xs: FloatArray, ys: FloatArray, percentile: float = 88) -> list[int]:
-    """Split path into brush phrases at long segments."""
-    d = segment_lengths(xs, ys)
-    thr = np.percentile(d, percentile)
-    cuts = np.where(d > thr)[0]
-    return [0] + [c + 1 for c in cuts] + [len(xs)]
 
 
 def attack_release(n: int, power: float = 0.65) -> FloatArray:
@@ -300,66 +299,48 @@ def stitch(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("scaffold")
 def scaffold(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Architectural wireframe structure"""
-    bg_color, fg_color = random.choice(ZEN_MINIMAL)
-    fig, ax = create_figure(bg_color)
+    """The route propped up from a ground line: posts crowd where it climbs the page."""
+    xs, ys = even_path(lons, lats, 1100)
+    page = fit(xs, ys, (0.12, 0.12, 0.88, 0.88))
+    ground = float(page[:, 1].mean())
+    sheet = Sheet(11)
+    rng = sheet.rng
+    path, source = brush_path(page, 3.0)
+    turn = np.interp(source, np.arange(len(xs)), turn_pressure(xs, ys, smooth=9))
 
-    # Main path
-    ax.plot(lons, lats, color=fg_color, linewidth=1.5, alpha=0.8)
-
-    # Connect points to a reference line (like a scaffold to ground)
-    ref_lat = np.mean(lats)
-    for i in range(0, len(lons), 8):
-        ax.plot(
-            [lons[i], lons[i]],
-            [lats[i], ref_lat],
-            color=fg_color,
-            linewidth=0.5,
-            alpha=0.3,
-        )
-
-    # Cross-bracing
-    for i in range(0, len(lons) - 16, 16):
-        if i + 8 < len(lons):
-            ax.plot(
-                [lons[i], lons[i + 8]],
-                [ref_lat, lats[i + 8]],
-                color=fg_color,
-                linewidth=0.5,
-                alpha=0.2,
-            )
-
-    return fig, bg_color
+    feet = range(0, len(page), 8)
+    for k, i in enumerate(feet):
+        x, y = page[i]
+        if rng.random() < 0.12 or abs(y - ground) < 8:
+            continue
+        foot = ground if rng.random() < 0.8 else y + (ground - y) * rng.uniform(0.35, 0.85)
+        lean = rng.normal(0, 2.0)
+        post, _ = brush_path(np.array([[x, y], [x + lean, foot + rng.normal(0, 4)]]))
+        sheet.stroke(post, rng.uniform(0.6, 1.3), np.linspace(0.85, 0.42, len(post)))
+        if k % 2 == 0 and i + 8 < len(page) and rng.random() < 0.8:
+            brace, _ = brush_path(np.array([[x, foot], page[i + 8]]))
+            sheet.stroke(brace, 1.3, 0.8)
+    sheet.stroke(path, 2.0 + 5.5 * turn, 0.95)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("painting")
 def painting(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Ink wash painting with scattered blobs"""
-    bg_color = "#f9f6f0"
-    fg_color = "#1b1b1b"
-    fig, ax = create_figure(bg_color)
-
-    # Normalize to [0,1]
-    norm_lons = (lons - lons.min()) / (lons.max() - lons.min())
-    norm_lats = (lats - lats.min()) / (lats.max() - lats.min())
-
-    for _ in range(150):
-        idx = random.randint(0, len(norm_lons) - 1)
-        cx, cy = norm_lons[idx], norm_lats[idx]
-
-        for _ in range(random.randint(5, 15)):
-            ox = np.random.normal(scale=0.015)
-            oy = np.random.normal(scale=0.015)
-            size = random.uniform(0.015, 0.05)
-            alpha = random.uniform(0.03, 0.12)
-
-            circle = Circle((cx + ox, cy + oy), size, color=fg_color, alpha=alpha, linewidth=0)
-            ax.add_patch(circle)
-
-    ax.set_xlim(-0.05, 1.05)
-    ax.set_ylim(-0.05, 1.05)
-
-    return fig, bg_color
+    """Ink wash alone: blots dropped along the route, no line under them."""
+    sheet = Sheet(random.randrange(2**31))
+    path, _ = brush_path(fit(lons, lats, (0.15, 0.15, 0.85, 0.85)))
+    for _ in range(34):
+        x, y = path[random.randrange(len(path))]
+        wet = random.random()
+        for _ in range(random.randint(2, 5)):
+            sheet.pool(
+                x + random.gauss(0, 10 + 20 * wet),
+                y + random.gauss(0, 10 + 20 * wet),
+                random.uniform(0.5, 1.2) * (18 + 84 * wet**2),
+                random.uniform(0.05, 0.2) + 0.7 * (1 - wet) ** 3,
+            )
+    sheet.bleed(reach=7.0, depth=2.6)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("notan-fill")
@@ -367,6 +348,7 @@ def notan_fill(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
     """The route as one solid mass: a skyline silhouette filled black, not a line."""
     bg_color, fg_color = "#f9f6f0", "#141414"
     fig, ax = create_figure(bg_color)
+    lons, lats = even_path(lons, lats)
 
     n_bins = 120
     edges = np.linspace(lons.min(), lons.max(), n_bins + 1)
@@ -437,6 +419,7 @@ def corridor(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
     """Filled mass from local spread, not distance-from-baseline: thick where the route loops."""
     bg_color, fg_color = "#f9f6f0", "#141414"
     fig, ax = create_figure(bg_color)
+    lons, lats = even_path(lons, lats)
 
     n_bins = 140
     edges = np.linspace(lons.min(), lons.max(), n_bins + 1)
@@ -566,69 +549,32 @@ def simplify(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("sumi-wet")
 def sumi_wet(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Unpredictable wet pools: directional bleed, sparse spine, drip runs."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = create_figure(bg)
+    """Wet pools where the route turns: ink creeps along the fibres, broken spine between."""
     xs, ys = flow_path(lons, lats, 480)
-    w = pace_weights(xs, ys)
-    p = turn_pressure(xs, ys, smooth=9)
-    extent = path_extent(xs, ys)
-    rng = np.random.default_rng(17)
-    nx, ny = path_normals(xs, ys)
-    energy = np.clip(0.4 * w + 0.6 * p, 0, 1)
-    # sparse wet pools at high energy only
-    for i in range(0, len(xs) - 1, max(1, len(xs) // 90)):
-        if energy[i] < 0.35 and rng.random() > 0.15:
-            continue
-        base = extent * (0.008 + 0.04 * energy[i])
-        n_blob = int(rng.integers(2, 5 + int(energy[i] * 6)))
-        for _ in range(n_blob):
-            # bleed along path more than across
-            along = rng.normal(0, base * 1.1)
-            across = rng.normal(0, base * 0.35)
-            tx = xs[min(i + 1, len(xs) - 1)] - xs[i]
-            ty = ys[min(i + 1, len(ys) - 1)] - ys[i]
-            tl = np.hypot(tx, ty) + 1e-12
-            cx = xs[i] + (tx / tl) * along + nx[i] * across
-            cy = ys[i] + (ty / tl) * along + ny[i] * across
-            r = base * float(rng.uniform(0.3, 1.4))
-            ax.add_patch(
-                Circle(
-                    (cx, cy),
-                    r,
-                    color=ink,
-                    alpha=float(rng.uniform(0.04, 0.16) * (0.4 + energy[i])),
-                    linewidth=0,
-                )
-            )
-        # occasional drip off the path
-        if rng.random() < 0.2 + 0.3 * energy[i]:
-            dlen = extent * float(rng.uniform(0.01, 0.05))
-            ink_stroke(
-                ax,
-                [xs[i], xs[i] + nx[i] * dlen * rng.choice([-1, 1])],
-                [ys[i], ys[i] + ny[i] * dlen * rng.choice([-1, 1]) * 0.3],
-                ink,
-                lw=float(rng.uniform(0.6, 2.2)),
-                alpha=float(rng.uniform(0.15, 0.4)),
-            )
-    # broken wet spine, not continuous
-    bounds = phrase_bounds(xs, ys, percentile=85)
-    for a, b in zip(bounds[:-1], bounds[1:], strict=False):
-        if b - a < 4 or rng.random() < 0.25:
-            continue
-        env = attack_release(b - a - 1, 0.7)
-        for i, j in enumerate(range(a, b - 1)):
-            ink_stroke(
-                ax,
-                xs[j : j + 2],
-                ys[j : j + 2],
-                ink,
-                lw=0.4 + env[i] * 2.8,
-                alpha=0.15 + env[i] * 0.35,
-            )
-    pad_limits(ax, lons, lats, 0.18)
-    return fig, bg
+    energy = np.clip(0.4 * pace_weights(xs, ys) + 0.6 * turn_pressure(xs, ys, smooth=9), 0, 1)
+    sheet = Sheet(17)
+    path, source = brush_path(fit(xs, ys, (0.16, 0.16, 0.84, 0.84)))
+    force = np.interp(source, np.arange(len(xs)), energy)
+    normals = np.column_stack(path_normals(path[:, 0], path[:, 1]))
+    rng = sheet.rng
+
+    i = 0
+    while i < len(path):
+        e = float(force[i])
+        if e > 0.3 or rng.random() < 0.2:
+            for _ in range(int(rng.integers(1, 3 + int(e * 3)))):
+                x, y = path[i] + normals[i] * rng.normal(0, 6 + 22 * e)
+                sheet.pool(x, y, (10 + 62 * e) * rng.uniform(0.4, 1.3), 0.08 + 0.32 * e)
+        i += int(rng.uniform(30, 90) / STEP_PX)
+
+    start = 0
+    while start < len(path) - 8:
+        end = min(start + int(rng.uniform(90, 420) / STEP_PX), len(path))
+        if rng.random() > 0.25 and end - start > 8:
+            env = attack_release(end - start, 0.7)
+            sheet.stroke(path[start:end], 1 + env * (2 + 7 * force[start:end]), 0.45 + 0.5 * env)
+        start = end + int(rng.uniform(10, 60) / STEP_PX)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 # --- Shodō (書道) ---
@@ -636,52 +582,31 @@ def sumi_wet(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("shodo")
 def shodo(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Fude pressure: turn + pace, under-wash, ink stops."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = create_figure(bg)
+    """Fude pressure: the brush presses at turns, is dipped there, and runs dry between."""
     xs, ys = flow_path(lons, lats, 720)
     energy = np.clip(0.7 * turn_pressure(xs, ys, smooth=9) + 0.3 * pace_weights(xs, ys), 0, 1)
-    extent = path_extent(xs, ys)
-    rng = np.random.default_rng(2)
-    for i in range(0, len(xs) - 1, 2):
-        if energy[i] < 0.4:
-            continue
-        ink_stroke(
-            ax,
-            xs[i : i + 2],
-            ys[i : i + 2],
-            ink,
-            lw=3.0 + energy[i] * 10.0,
-            alpha=0.04 + energy[i] * 0.08,
-        )
-    for i in range(len(xs) - 1):
-        ink_stroke(
-            ax,
-            xs[i : i + 2],
-            ys[i : i + 2],
-            ink,
-            lw=0.45 + energy[i] * 9.5,
-            alpha=0.4 + energy[i] * 0.55,
-        )
-        if energy[i] > 0.78 and rng.random() < 0.2:
-            ax.add_patch(
-                Circle(
-                    (xs[i], ys[i]),
-                    extent * float(rng.uniform(0.004, 0.016)),
-                    color=ink,
-                    alpha=float(rng.uniform(0.25, 0.65)),
-                    linewidth=0,
-                )
-            )
-    pad_limits(ax, lons, lats, 0.12)
-    return fig, bg
+    sheet = Sheet(2)
+    path, source = brush_path(fit(xs, ys))
+    force = np.interp(source, np.arange(len(xs)), energy)
+
+    start = 0
+    while start < len(path) - 8:
+        least, most = (int(px / STEP_PX) for px in (260, 760))
+        ahead = force[start + least : start + most]
+        end = start + least + int(ahead.argmax()) if len(ahead) else len(path)
+        run = force[start:end]
+        spent = np.linspace(0, 1, len(run))
+        sheet.stroke(path[start:end], 1.6 + 19 * run, 1.05 - 0.55 * spent**1.6 + 0.3 * run)
+        if run[0] > 0.45:
+            x, y = path[start]
+            sheet.pool(x, y, 12 + 26 * float(run[0]), 0.5)
+        start = max(end - 4, start + 1)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("suminagashi")
 def suminagashi(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
     """Ink drops land where the body slowed; the route is the comb dragged through the water."""
-    bg, ink = SUMI_WASH, SUMI_INK
-    fig, ax = create_figure(bg)
     xs, ys = flow_path(lons, lats, 900)
     extent = path_extent(xs, ys)
     xs, ys = (xs - xs.min()) / extent, (ys - ys.min()) / extent
@@ -702,7 +627,7 @@ def suminagashi(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
     for i in sorted(centres):
         c = np.array([xs[i], ys[i]])
         strength = (slow[i] - slow.min()) / (np.ptp(slow) + 1e-12)
-        r0 = 0.005 + 0.006 * strength
+        r0 = 0.009 + 0.008 * strength
         # alternate ink and clear water at one centre, as the brushes do in turn
         for m in range(8 + 2 * int(strength * 7)):
             r = r0 * (0.9 if m % 2 == 0 else 1.1) * float(rng.uniform(0.8, 1.2))
@@ -733,20 +658,13 @@ def suminagashi(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
             v = np.column_stack([map_coordinates(fx, g, order=1), map_coordinates(fy, g, order=1)])
             moved.append(refine_ring(ring + v / peak * reach / steps, 0.003))
         rings = moved
-    for ring, is_ink in zip(rings, inked, strict=True):
-        ax.add_patch(
-            Polygon(
-                ring,
-                closed=True,
-                facecolor=ink if is_ink else bg,
-                alpha=0.78 if is_ink else 1.0,
-                linewidth=0,
-            )
-        )
-    ink_stroke(ax, xs, ys, ink, lw=0.3, alpha=0.12)
     allp = np.vstack([*rings, route])
-    pad_limits(ax, allp[:, 0], allp[:, 1], 0.1)
-    return fig, bg
+    page = fit(allp[:, 0], allp[:, 1], (0.1, 0.1, 0.9, 0.9))
+    *shapes, line = np.split(page, np.cumsum([len(ring) for ring in rings]))
+    sheet = Sheet(5)
+    sheet.stroke(brush_path(line)[0], 1.0, 0.5)
+    sheet.marble(shapes, inked)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 # ============================================================================

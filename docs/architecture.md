@@ -29,8 +29,9 @@ SOURCE_DIR (your GPX library)
 | Path | Role |
 |---|---|
 | `scripts/gpx-art.py` | Main generator: style registry, rendering |
-| `scripts/ground-art.py` | Elevation styles (`breath`, `terrace`, `stone`); separate registry |
-| `scripts/time-art.py` | Timestamp styles (`ma`, `score`, `kintsugi`, `chladni`); separate registry, with stop and signal-gap helpers |
+| `scripts/ground-art.py` | Elevation styles (`breath`, `terrace`, `stone`, `rubbing`); separate registry |
+| `scripts/time-art.py` | Timestamp styles (`ma`, `score`, `kintsugi`, `chladni`, `study`, `canal`); separate registry, with stop and signal-gap helpers |
+| `scripts/ink.py` | Ink and paper as pixels: brush strokes, wet pools, marbling; shared by the ink styles in every registry |
 | `scripts/series.py` | Repeated-walk clusters from the personal parquet; writes a series as GPX |
 | `scripts/series-art.py` | Series styles (`palimpsest`, `desordres`, `remembered-city`): many walks → one sheet; separate registry |
 | `scripts/dtw-select.py` | Diverse GPX selection via FastDTW |
@@ -63,7 +64,7 @@ def scaffold(lons, lats):
 - New styles are added by defining another `@style(...)` function and listing it under `kept` in `taste.yaml`; no central switch statement.
 - `extract_style_source` parses `gpx-art.py` with the AST to pull the full source of a single `@style` function by name.
 
-`ground-art.py` is a second registry. Its styles take a track with elevation and write to `images-ground/`. `make render` does not call them. A track with no elevation is skipped.
+`ground-art.py` is a second registry. Its styles take a track with elevation and write to `images-ground/`. `make render` does not call them. A track with no elevation is skipped, and `breath` and `stone` also skip one with under 40 m of relief.
 
 `time-art.py` is a third registry. Its styles take a track with per-point seconds and write to `images-time/`. A track with no timestamps is skipped.
 

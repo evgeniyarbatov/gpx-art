@@ -47,9 +47,10 @@ uv run python scripts/ground-art.py <gpx_dir> <images_dir> --styles breath,stone
 
 | Style | What it draws |
 |---|---|
-| `breath` | Distance across, elevation up. Wash under the line, thick ink on sustained climbs, empty sky. |
+| `breath` | Distance across, elevation up. Thick ink on sustained climbs, draining down the page; empty sky. Skips runs under 40 m of relief. |
 | `terrace` | The map shape cut onto shelves keyed to elevation. |
-| `stone` | The plan-view line as a shadow, the same line lifted by elevation. |
+| `stone` | The plan-view line as a shadow, the same line lifted by elevation with a wash hung between. Skips runs under 40 m of relief. |
+| `rubbing` | Paper laid over the ground and rubbed: climbs catch dark, the flat stays a bare groove. |
 
 Tracks without an `<ele>` stream are skipped. Output: `<style>-<track>.png`.
 
@@ -67,10 +68,12 @@ uv run python scripts/time-art.py <gpx_dir> <images_dir> [--styles ma,score]
 
 | Style | What it draws |
 |---|---|
-| `ma` | Stops longer than 20 s as stones sized by dwell; the moving line a hair. |
+| `ma` | Stops longer than 20 s as ink pools sized by dwell; the moving line a hair. |
 | `score` | Local solar clock time across, compass heading (8 lines) as pitch; quarter-hour bar lines. |
 | `kintsugi` | Gold seams on signal gaps only; the rest of the track in ink. |
 | `chladni` | Square-plate nodal lines from the two strongest periods (30 s – 20 min) in the run's speed. |
+| `study` | The slowest stretch finished in ink; the rest a few searching lines that stop early. |
+| `canal` | The route above still water. An even pace keeps its echo whole; stops and surges break it. |
 
 - A stop is a run of segments under 0.4 m/s and 40 m. A signal gap is a segment of ≥ 90 s and ≥ 80 m whose chord speed is under half or over 1.6× the pace of the segments around it.
 - Tracks without `<time>` are skipped. Output: `<style>-<track>.png`.
@@ -192,6 +195,7 @@ uv run python scripts/render.py --list-styles
 - `params.json` is `{"style": "<name>"}`; any style from `gpx-art.py`, `ground-art.py` or `time-art.py`.
 - Seeds `random` and `numpy.random`, so the same seed, params and track give the same PNG.
 - Writes `<out>/render.png`. `preview` is ~1024 px on the long side; `full` is 300 dpi.
+- Exits 3 without writing a PNG when the style has nothing to draw, such as `breath` or `stone` on a flat track.
 - `--list-styles` prints `[{name, input, description}]` as JSON.
 - Installed as a package (`pip install git+…`), the same CLI is `gpx-art-render` or `python -m gpx_art.render`.
 
