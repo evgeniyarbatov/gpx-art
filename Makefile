@@ -87,7 +87,8 @@ gallery: setup
 	@uv run python scripts/gallery.py samples/vmm-100-mile.gpx docs/gallery
 
 test: setup
-	@uv run python -m unittest discover -s tests -p "test_*.py" -v
+	@uv run coverage run -m unittest discover -s tests -p "test_*.py" -v
+	@uv run coverage report
 
 help:
 	@echo "run           - alias for art"

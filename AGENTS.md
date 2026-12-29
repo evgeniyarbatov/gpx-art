@@ -12,7 +12,7 @@ Details: [docs/architecture.md](docs/architecture.md), [docs/artistic-direction.
 
 ```sh
 make setup                            # uv sync → .venv
-make test                             # unittest discover -s tests
+make test                             # unit tests; fails if coverage drops
 make render                           # render all styles
 make render-ground                    # elevation styles → images-ground/
 make render-time                      # timestamp styles → images-time/
