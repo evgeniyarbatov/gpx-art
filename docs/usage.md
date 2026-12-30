@@ -42,6 +42,23 @@ make plot
 make render
 ```
 
+## Pen plotter
+
+```bash
+uv run python scripts/plotter.py stone samples/vmm-100-mile.gpx images/stone.svg
+uv run python scripts/plotter.py terrace samples/vmm-100-mile.gpx images/terrace.svg
+uv run python scripts/plotter.py palimpsest gpx/ images/walks.svg
+```
+
+`stone` and `terrace` take one GPX file with elevation. The same minimum relief as
+the PNG applies to `stone`. For `palimpsest`, give a directory of timestamped walks.
+The public race sample has no timestamps.
+
+The 200 mm square SVG uses open paths only. A pen retraces heavier strokes up to
+three times, so leave duplicate paths intact when preparing the job. Thin lines
+hang between the ridge and its shadow in `stone`. The regular render commands
+continue to produce PNGs.
+
 ## Make targets
 
 | Target | Description |

@@ -48,6 +48,7 @@ uv run python -m unittest tests.test_gpx_art_core.TestGpxArtCore.test_style_deco
 | `scripts/series.py` | Repeated-walk clusters → series GPX |
 | `scripts/series-art.py` | Series styles (`palimpsest`, `desordres`, `remembered-city`, `year-lines`): many walks, one sheet |
 | `scripts/render.py` | One track × one style from a seed (`--list-styles`, `--size preview\|full`) |
+| `scripts/plotter.py` | Pen-only SVG for `stone`, `terrace`, and `palimpsest` |
 | `scripts/gallery.py` | README gallery → `docs/gallery/` (`make gallery`) |
 | `scripts/dtw-select.py` | Diverse track selection (FastDTW) |
 | `scripts/plot-gpx.py` | Visual preview |

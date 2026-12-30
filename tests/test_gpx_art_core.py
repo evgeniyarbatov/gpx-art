@@ -140,10 +140,10 @@ class TestGpxArtCore(unittest.TestCase):
         self.assertEqual(
             create_art_mock.call_args_list,
             [
-                call("input-dir/track-one.gpx", "images-dir/a-track-one.png", "a"),
-                call("input-dir/track-one.gpx", "images-dir/b-track-one.png", "b"),
-                call("input-dir/track-two.gpx", "images-dir/a-track-two.png", "a"),
-                call("input-dir/track-two.gpx", "images-dir/b-track-two.png", "b"),
+                call("input-dir/track-one.gpx", str(Path("images-dir/a-track-one.png")), "a"),
+                call("input-dir/track-one.gpx", str(Path("images-dir/b-track-one.png")), "b"),
+                call("input-dir/track-two.gpx", str(Path("images-dir/a-track-two.png")), "a"),
+                call("input-dir/track-two.gpx", str(Path("images-dir/b-track-two.png")), "b"),
             ],
         )
 
