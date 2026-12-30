@@ -45,7 +45,7 @@ class TestParquetTracks(unittest.TestCase):
             self.assertEqual(tracks[0].source, "strava")
             self.assertEqual(tracks[0].city, "Thu Duc")
             self.assertEqual(tracks[0].name, "Sport")
-            self.assertEqual(tracks[0].origin, "strava/thu_duc.parquet")
+            self.assertEqual(tracks[0].origin, str(Path("strava/thu_duc.parquet")))
             self.assertEqual(tracks[1].name, "Run")
             self.assertEqual(tracks[1].index, 1)
 

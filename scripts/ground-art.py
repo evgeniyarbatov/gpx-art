@@ -316,10 +316,10 @@ def terrace(track: Track) -> tuple[Figure, str]:
     return fig, bg
 
 
-@style("stone")
-def stone(track: Track) -> tuple[Figure, str]:
-    """The route lifted off its own shadow: height is true to the hill, cloth hangs between."""
-    path, relief = hilly(track)
+def stone_paths(
+    path: Track, relief: float
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Shadow, lifted brush path, corresponding feet, and climbing pressure in page order."""
     x, y = local_xy(path.lon, path.lat)
     span = max(float(np.ptp(x)), float(np.ptp(y)), 1.0)
     rise = (path.elev - float(path.elev.min())) / relief
@@ -333,11 +333,18 @@ def stone(track: Track) -> tuple[Figure, str]:
         SQUARE,
     )
     shadow, lifted = page[: len(x)], page[len(x) :]
-    sheet = Sheet(int(path.dist[-1]) % 9973, SQUARE)
-
     top, source = brush_path(lifted, 4.0)
     at = np.arange(len(x))
     foot = np.column_stack([np.interp(source, at, shadow[:, k]) for k in (0, 1)])
+    return shadow, top, foot, np.interp(source, at, climb_press(path, relief))
+
+
+@style("stone")
+def stone(track: Track) -> tuple[Figure, str]:
+    """The route lifted off its own shadow: height is true to the hill, cloth hangs between."""
+    path, relief = hilly(track)
+    shadow, top, foot, force = stone_paths(path, relief)
+    sheet = Sheet(int(path.dist[-1]) % 9973, SQUARE)
     drop = np.linspace(0, 1, 900)[:, None, None]
     cloth = (top + (foot - top) * drop).reshape(-1, 2)
     fall = np.hypot(*(foot - top).T)
@@ -348,7 +355,6 @@ def stone(track: Track) -> tuple[Figure, str]:
     sheet.bleed(reach=4.0, depth=1.5)
 
     sheet.stroke(brush_path(shadow, 8.0)[0], 1.3, 0.5)
-    force = np.interp(source, at, climb_press(path, relief))
     sheet.stroke(top, 1.8 + 15 * force**1.2, 0.6 + 0.5 * force)
     return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
