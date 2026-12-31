@@ -362,42 +362,25 @@ def notan_fill(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("tempo-grid")
 def tempo_grid(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Small multiples: the route split into equal-count chunks, one panel per chunk."""
-    bg_color, fg_color = random.choice(ZEN_MINIMAL)
-    xs, ys = flow_path(lons, lats, 900)
-
-    cols, n_chunks = 4, 12
-    rows = -(-n_chunks // cols)
-    fig, axes = plt.subplots(rows, cols, dpi=300, figsize=(cols * 1.6, rows * 1.6))
-    fig.patch.set_facecolor(bg_color)
-
-    bounds = np.linspace(0, len(xs), n_chunks + 1).astype(int)
-    weights = pace_weights(xs, ys)
-    for i, ax in enumerate(axes.flat):
-        ax.set_facecolor(bg_color)
-        ax.set_aspect("equal", "datalim")
-        ax.set_xticks([])
-        ax.set_yticks([])
-        ax.axis("off")
-        if i >= n_chunks:
-            continue
-        a, b = bounds[i], bounds[i + 1]
-        if b - a < 2:
-            continue
-        seg_x, seg_y = xs[a:b], ys[a:b]
-        w = weights[a:b]
-        for j in range(len(seg_x) - 1):
-            ink_stroke(
-                ax,
-                seg_x[j : j + 2],
-                seg_y[j : j + 2],
-                fg_color,
-                lw=0.8 + w[j] * 2.6,
-                alpha=0.85,
-            )
-        pad_limits(ax, seg_x, seg_y, 0.15)
-
-    return fig, bg_color
+    """Small multiples: twelve equal distances, each written as one brush stroke that runs dry."""
+    xs, ys = even_path(lons, lats, 2400)
+    pressure = gaussian_filter(turn_pressure(xs, ys, smooth=1), 16.0)
+    pressure /= pressure.max() + 1e-12
+    sheet = Sheet(12)
+    cols, rows = 4, 3
+    for k, part in enumerate(np.array_split(np.arange(len(xs)), cols * rows)):
+        row, col = divmod(k, cols)
+        cell = (
+            0.04 + 0.92 * (col + 0.12) / cols,
+            0.04 + 0.92 * (row + 0.12) / rows,
+            0.04 + 0.92 * (col + 0.88) / cols,
+            0.04 + 0.92 * (row + 0.88) / rows,
+        )
+        path, source = brush_path(fit(xs[part], ys[part], cell), 13.0)
+        force = np.interp(source, np.arange(len(part)), pressure[part])
+        spent = np.linspace(0, 1, len(path))
+        sheet.stroke(path, 3 + 8 * force + 6 * (1 - spent), 1.05 - 0.42 * spent**2)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("corridor")

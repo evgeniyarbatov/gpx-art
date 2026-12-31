@@ -152,6 +152,19 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestDrawnStyles(unittest.TestCase):
+    def test_draw_on_the_shortest_and_the_straightest_tracks(self) -> None:
+        line = np.linspace(20.0, 20.01, 50)
+        tracks = {"two points": (line[[0, -1]], line[[0, -1]]), "straight": (line, line * 0 + 10)}
+        for name in ("stitch", "network", "tempo-grid"):
+            for shape, (lons, lats) in tracks.items():
+                with self.subTest(style=name, track=shape):
+                    fig, _ = gpx_art.STYLES[name](lons, lats)
+                    page = np.asarray(fig.axes[0].images[0].get_array())
+                    self.assertLess(page.min(), 0.3)
+                    gpx_art.plt.close(fig)
+
+
 class TestEvenPath(unittest.TestCase):
     def test_a_long_straight_gets_as_many_points_as_its_length(self) -> None:
         lons, lats = gpx_art.even_path(np.array([0.0, 0.1, 0.2, 1.2]), np.zeros(4), n=121)
