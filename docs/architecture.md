@@ -30,6 +30,7 @@ SOURCE_DIR (your GPX library)
 |---|---|
 | `scripts/gpx-art.py` | Main generator: style registry, rendering |
 | `scripts/ground-art.py` | Elevation styles (`breath`, `terrace`, `stone`, `rubbing`); separate registry |
+| `scripts/sketch-art.py` | Sketches: lat/lon styles waiting to be kept or cut; separate registry |
 | `scripts/time-art.py` | Timestamp styles (`ma`, `score`, `kintsugi`, `chladni`, `study`, `canal`); separate registry, with stop and signal-gap helpers |
 | `scripts/ink.py` | Ink and paper as pixels: brush strokes, wet pools, marbling; shared by the ink styles in every registry |
 | `scripts/series.py` | Repeated-walk clusters from the personal parquet; writes a series as GPX |
@@ -68,7 +69,9 @@ def scaffold(lons, lats):
 
 `time-art.py` is a third registry. Its styles take a track with per-point seconds and write to `images-time/`. A track with no timestamps is skipped.
 
-`series-art.py` is a fourth registry. Its styles take every timed walk in a directory and write one PNG to `images-series/`.
+`sketch-art.py` holds lat/lon styles waiting to be kept or cut and writes to `images-sketches/`. `make render` and the gallery do not call them.
+
+`series-art.py` is another registry. Its styles take every timed walk in a directory and write one PNG to `images-series/`.
 
 Path helpers (`flow_path`, `pad_limits`, `ink_stroke`, palettes, etc.) are shared utilities used by many styles.
 

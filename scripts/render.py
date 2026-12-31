@@ -40,6 +40,7 @@ def _load(filename: str, module_name: str) -> ModuleType:
 gpx_art = _load("gpx-art.py", "gpx_art_styles")
 ground_art = _load("ground-art.py", "ground_art_styles")
 time_art = _load("time-art.py", "time_art_styles")
+sketch_art = _load("sketch-art.py", "sketch_art_styles")
 
 
 def list_styles() -> list[dict[str, str]]:
@@ -48,6 +49,7 @@ def list_styles() -> list[dict[str, str]]:
         (gpx_art.STYLES, "lonlat"),
         (ground_art.STYLES, "elevation"),
         (time_art.STYLES, "time"),
+        (sketch_art.STYLES, "lonlat"),
     )
     for registry, kind in registries:
         for name, func in sorted(registry.items()):
@@ -74,6 +76,12 @@ def render(seed: int, params: dict[str, Any], track: Path, out_dir: Path, size: 
         bbox = None
     elif style in time_art.STYLES:
         fig, bg = time_art.STYLES[style](time_art.load_track(str(track)))
+        bbox = None
+    elif style in sketch_art.STYLES:
+        lons, lats = gpx_art.extract_coordinates(str(track))
+        if len(lons) < 2:
+            raise ValueError(f"not enough points in {track}")
+        fig, bg = sketch_art.STYLES[style](lons, lats)
         bbox = None
     else:
         raise ValueError(f"unknown style {style!r}")

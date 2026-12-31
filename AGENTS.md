@@ -16,6 +16,7 @@ make test                             # unit tests; fails if coverage drops
 make render                           # render all styles
 make render-ground                    # elevation styles → images-ground/
 make render-time                      # timestamp styles → images-time/
+make render-sketches                  # sketches still to be judged → images-sketches/
 make series-report CITY=…             # repeated-walk clusters (personal parquet)
 make series CITY=… CLUSTERS=1,3 SERIES=name  # select + render → images-series/
 make city CITY=…                      # every walk in the city → remembered-city, year-lines
@@ -43,6 +44,7 @@ uv run python -m unittest tests.test_gpx_art_core.TestGpxArtCore.test_style_deco
 |---|---|
 | `scripts/gpx-art.py` | Style registry + renderer + optional QR |
 | `scripts/ground-art.py` | Elevation styles (`breath`, `terrace`, `stone`, `rubbing`) |
+| `scripts/sketch-art.py` | Sketches: lat/lon styles waiting to be kept or cut; separate registry |
 | `scripts/time-art.py` | Timestamp styles (`ma`, `score`, `kintsugi`, `chladni`, `study`, `canal`), stop and signal-gap helpers |
 | `scripts/ink.py` | Ink and paper as pixels (`Sheet`: brush strokes, wet pools, marbling), used by the ink styles in every registry |
 | `scripts/series.py` | Repeated-walk clusters → series GPX |
