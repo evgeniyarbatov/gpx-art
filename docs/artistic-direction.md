@@ -41,7 +41,6 @@ Shared helpers in `gpx-art.py` and `ink.py` encode the grammar. Prefer them over
 | `attack_release` | Sin envelope: soft start, full mid, soft exit |
 | `path_normals` | Bleed, fray, and offset *across* the stroke |
 | `flow_path` | Organic mid-density path |
-| `ink_stroke` | Rounded contact with paper |
 | `ink.Sheet.stroke` | Brush that catches on the paper's tooth and runs dry |
 | `ink.Sheet.pool`, `bleed` | Wet ink that creeps along the fibres |
 
