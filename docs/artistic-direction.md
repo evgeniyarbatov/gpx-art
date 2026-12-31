@@ -72,7 +72,7 @@ Shared helpers in `gpx-art.py` and `ink.py` encode the grammar. Prefer them over
 
 `stitch`, `scaffold`, `painting`, `network`, `simplify`, `notan-fill`, `tempo-grid`, `corridor`
 
-- Not ink-culture vocabulary; each earns its place on a distinct structural idea (dashes + cross-marks, wireframe bracing, wash blobs, node graph, stacked simplification passes, skyline mass fill, small-multiples grid, spread-based mass) rather than pressure/texture grammar.
+- Not ink-culture vocabulary; each earns its place on a distinct structural idea (running stitches, wireframe bracing, wash blobs, node graph, stacked simplification passes, skyline mass fill, small-multiples grid, spread-based mass) rather than pressure/texture grammar.
 
 ### Time
 

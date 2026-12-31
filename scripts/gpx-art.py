@@ -265,36 +265,28 @@ def refine_ring(ring: FloatArray, max_step: float) -> FloatArray:
 
 @style("stitch")
 def stitch(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Embroidery-like dashed patterns"""
-    bg_color, fg_color = random.choice(ZEN_MINIMAL)
-    fig, ax = create_figure(bg_color)
+    """Running stitch: thread pulled straight, short at turns; each new lap sews its own row."""
+    xs, ys = even_path(lons, lats, 1100)
+    path, source = brush_path(fit(xs, ys, (0.1, 0.1, 0.9, 0.9)))
+    turn = np.interp(source, np.arange(len(xs)), turn_pressure(xs, ys, smooth=25))
+    sheet = Sheet(5)
+    rng = sheet.rng
 
-    # Main track with long dashes
-    ax.plot(
-        lons,
-        lats,
-        color=fg_color,
-        linewidth=2.5,
-        linestyle=(0, (10, 5)),
-        solid_capstyle="round",
-    )
-
-    # Cross-stitch marks at intervals
-    for i in range(0, len(lons), 15):
-        if i < len(lons) - 1:
-            dx = lons[i + 1] - lons[i]
-            dy = lats[i + 1] - lats[i]
-            perp_dx = -dy * 0.001
-            perp_dy = dx * 0.001
-            ax.plot(
-                [lons[i] - perp_dx, lons[i] + perp_dx],
-                [lats[i] - perp_dy, lats[i] + perp_dy],
-                color=fg_color,
-                linewidth=1.5,
-                alpha=0.8,
-            )
-
-    return fig, bg_color
+    sewn: list[FloatArray] = []
+    start = 0
+    while start < len(path) - 8:
+        reach = rng.uniform(0.75, 1.25) * (92 - 50 * float(turn[start]))
+        end = min(start + int(reach / STEP_PX), len(path) - 1)
+        ends = path[[start, end]]
+        middle = ends.mean(axis=0)
+        row = sum(float(np.hypot(*(middle - other))) < 24 for other in sewn[:-2])
+        across = np.array([ends[0, 1] - ends[1, 1], ends[1, 0] - ends[0, 0]])
+        across = across / (np.hypot(*across) + 1e-9) * (1 if across[1] >= 0 else -1)
+        sewn.append(middle)
+        thread, _ = brush_path(ends + across * 17 * row + rng.normal(0, 1.5, (2, 2)))
+        sheet.stroke(thread, 3.0 + 5.0 * attack_release(len(thread), 0.5), 0.95)
+        start = end + int(rng.uniform(20, 32) / STEP_PX)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("scaffold")
