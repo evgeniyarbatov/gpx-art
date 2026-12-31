@@ -84,12 +84,6 @@ ZEN_MINIMAL = [
     ("#fcfcfc", "#444444"),
 ]
 
-ZEN_STONE = [
-    ("#f4f1ee", "#6b6b6b"),
-    ("#f1f0ed", "#5a5a5a"),
-    ("#f6f4f1", "#757575"),
-]
-
 # Japanese-lens accents (not full palettes — single materials)
 SUMI_INK = "#1a1a1a"
 SUMI_WASH = "#f7f4ee"
@@ -443,52 +437,36 @@ def corridor(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("network")
 def network(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Node network with connections"""
-    bg_color, fg_color = random.choice(ZEN_STONE)
-    fig, ax = create_figure(bg_color)
+    """Turns wired to their nearest neighbours: a knot grows heavy where the route keeps returning."""
+    xs, ys = even_path(lons, lats, 1100)
+    page = fit(xs, ys, (0.14, 0.14, 0.86, 0.86))
+    order = np.argsort(-turn_pressure(xs, ys, smooth=9), kind="stable")
+    knots: list[int] = []
+    for i in order:
+        if all(np.hypot(*(page[i] - page[k])) > 62 for k in knots):
+            knots.append(int(i))
+        if len(knots) == 42:
+            break
+    nodes = page[knots]
+    visits = (np.hypot(*(page[:, None] - nodes[None]).transpose(2, 0, 1)) < 45).sum(axis=0)
+    weight = visits / visits.max()
 
-    points = np.array([lons, lats]).T
-    step = max(1, len(points) // random.randint(25, 45))
-    nodes = points[::step]
-    scale = structure_scale(lons, lats)
-
-    connections = []
-    weights = []
-
-    for i, node in enumerate(nodes):
-        for j, other_node in enumerate(nodes):
-            if i != j:
-                distance = np.linalg.norm(node - other_node)
-                max_distance = scale * random.uniform(0.005, 0.015)
-
-                if distance < max_distance:
-                    connections.append((node, other_node))
-                    weights.append(1.0 - (distance / max_distance))
-
-    # Draw connections
-    for (start, end), weight in zip(connections, weights, strict=False):
-        ax.plot(
-            [start[0], end[0]],
-            [start[1], end[1]],
-            color=fg_color,
-            alpha=weight * 0.6,
-            linewidth=weight * 1.5,
-            solid_capstyle="round",
+    sheet = Sheet(23)
+    rng = sheet.rng
+    gaps = np.hypot(*(nodes[:, None] - nodes[None]).transpose(2, 0, 1))
+    wires = {(min(i, j), max(i, j)) for i in range(len(nodes)) for j in np.argsort(gaps[i])[1:4]}
+    along = np.argsort(knots)
+    wires |= {(min(i, j), max(i, j)) for i, j in zip(along, along[1:], strict=False)}
+    for i, j in sorted(wires):
+        slack = np.array([0, rng.uniform(0, 0.05) * gaps[i, j]])
+        wire, _ = brush_path(
+            np.array([nodes[i], nodes[[i, j]].mean(axis=0) + slack, nodes[j]]), 30
         )
-
-    # Draw nodes
-    node_sizes = [30] * len(nodes)
-    ax.scatter(
-        nodes[:, 0],
-        nodes[:, 1],
-        s=node_sizes,
-        c=fg_color,
-        alpha=0.8,
-        edgecolors=fg_color,
-        linewidth=0.5,
-    )
-
-    return fig, bg_color
+        pull = 0.5 * (weight[i] + weight[j]) * min(1.0, 110 / gaps[i, j])
+        sheet.stroke(wire, 0.9 + 5.5 * pull, np.linspace(0.95, 0.55 + 0.3 * pull, len(wire)))
+    for (x, y), w in zip(nodes, weight, strict=True):
+        sheet.pool(x, y, 7 + 30 * w, 0.5 + 0.7 * w)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("simplify")
