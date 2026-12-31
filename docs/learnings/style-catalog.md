@@ -42,6 +42,10 @@ Those families map to the taste-doc failures: predictable layers, static diagram
 - `negative-space` — cut in wave 5; don't re-add a `painting` inversion under a new name without a genuinely different mechanism
 - `pulse-bars` — cut in wave 6; don't re-add a route-as-abstract-rhythm-strip idea under a new name without a genuinely different mechanism
 
+## Sketches
+
+Separate registry, `scripts/sketch-art.py`, listed in [scripts.md](../scripts.md). Thirty-eight ideas drawn from the owner's taste notes in December 2026, all at once and by request, so none has been compared with the kept styles yet. Six more were cut before review; `taste.yaml` says why.
+
 ## Ground
 
 Second registry, `scripts/ground-art.py`. Not part of `make render`. Elevation comes from the GPX.

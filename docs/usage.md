@@ -56,6 +56,7 @@ make render
 | `make render` | Render all styles to `images/` |
 | `make render-ground` | Render `breath`, `terrace`, `stone`, `rubbing` to `images-ground/` |
 | `make render-time` | Render `ma`, `score`, `kintsugi`, `chladni`, `study`, `canal` from `GPX_DIR` to `images-time/` |
+| `make render-sketches` | Render the sketches still to be judged from `GPX_DIR` to `images-sketches/`: `make render-sketches [STYLES=letter,rain]` |
 | `make ground-file` | One GPX through those styles: `make ground-file GPX=path [STYLES=breath,stone]` |
 | `make render-series` | Series styles on a folder of timed GPX: `make render-series SERIES_DIR=dir [STYLES=palimpsest]` → `images-series/` |
 | `make art` | `random` then `render` (default target) |

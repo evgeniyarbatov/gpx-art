@@ -58,6 +58,59 @@ Make wrappers: `make render-ground` (the working set in `gpx/`), `make ground-fi
 
 ---
 
+## `scripts/sketch-art.py`
+
+New lat/lon styles waiting to be kept or cut. Same directory contract as `ground-art.py`, separate registry. To keep one, move it to `gpx-art.py`; to cut one, delete its function and move its name to `cut` in `taste.yaml`.
+
+```bash
+uv run python scripts/sketch-art.py <gpx_dir> <images_dir> [--styles letter,rain]
+```
+
+| Style | What it draws |
+|---|---|
+| `letter` | The route as a handwritten letter: cut into words, each turned upright, read from the right. |
+| `single-breath` | The whole route as one gesture of a broad brush, dry before it arrives. |
+| `over-under` | A broad line that lifts over itself: at every crossing you see which way came later. |
+| `six-panels` | A folding screen: the route crosses six panels and slips a little at every fold. |
+| `taiko` | Only the seven hardest turns, struck like a drum; the running between them is silence. |
+| `scribble` | A pencil that never leaves the paper: small loops on the straights, wide ones at the turns. |
+| `smudge` | Charcoal, then the side of the hand: every mark dragged the same way across the sheet. |
+| `restated` | Corrections left in: loose first tries beside the line, and one passage finally decided. |
+| `study-sheet` | A page from a sketchbook: fragments at different sizes, one worked up, the others left. |
+| `beside` | A drawn line with its colour laid beside it, never on it. |
+| `dark-mass` | One big dark shape first, then all the drawing at its edge. |
+| `glazes` | Three thin washes that never quite agree on the shape, and a few dark accents to settle it. |
+| `full-field` | A page filled with dabs that follow the route, and one plot left as quiet as a white cloth. |
+| `screen` | The route seen through near trunks, which stand where it runs up and down the page. |
+| `grove` | The route laid on the ground and a tree at each hard turn: far ones pale, near ones black. |
+| `plum` | An old plum branch: heavy at the start, thin at the end, in flower only at the hardest turns. |
+| `bamboo` | Only the straights, each a jointed cane, with leaves where one gives way to the next. |
+| `reeds` | Reeds growing along the route, every blade leaning the way the walk was going. |
+| `leaf-fall` | The route as a bare branch in wind, its leaves torn off the turns and carried one way. |
+| `flock` | The route as birds: wings open on the straights, folded where it turns. |
+| `rain` | Slanting rain that stops where it meets the route; the ground beneath stays dry. |
+| `falls` | Water spilling from every level stretch, and nothing at all from the steep ones. |
+| `snow-load` | Black branches at dusk carrying snow, which only settles where the route runs level. |
+| `paddies` | The ground a route closes off, flooded like fields: the smallest plots hold the darkest water. |
+| `ranges` | The route folded into mountains: its last stretch far and flat, its first near and dark. |
+| `long-shadow` | The hour before seven: the route stands up and throws one long shadow across the page. |
+| `lamps` | Running before dawn: the way exists only under the lamps, one at each hard turn. |
+| `star-trail` | The route as stars in a long exposure, all turning about the place it started. |
+| `ripples` | The route as light on black water, broken into level strokes that widen towards you. |
+| `far-shore` | The route seen edge-on as a far shore, under a great deal of sky, with its echo in the water. |
+| `overprint` | Two inks, out and back, each printed as the ground it encloses; a third colour where they meet. |
+| `gouge` | A woodblock: the route is what the knife went around, clear beside it and rough further off. |
+| `blotted` | The sheet folded while still wet: the route on one side, a patchy memory of it on the other. |
+| `resist` | The route drawn in wax, unseen until a few wide strokes of colour pass over it. |
+| `counterchange` | Half the page is ink: the route runs in black, meets the dark, and carries on in white. |
+| `torn` | The route's whole shape torn from one sheet of coloured paper, its white fibre showing. |
+| `crooks` | No line at all: only the ground held in the crook of each bend, cut off by the short way across. |
+| `lone-mark` | The whole route written small, once, in a very large field. |
+
+Make wrapper: `make render-sketches [STYLES=letter,rain]` (the working set in `gpx/`) writes to `images-sketches/`.
+
+---
+
 ## `scripts/time-art.py`
 
 Timestamp styles. Same directory contract as `ground-art.py`, separate registry.
@@ -192,7 +245,7 @@ uv run python scripts/render.py --seed 7 --params params.json --out out/ --input
 uv run python scripts/render.py --list-styles
 ```
 
-- `params.json` is `{"style": "<name>"}`; any style from `gpx-art.py`, `ground-art.py` or `time-art.py`.
+- `params.json` is `{"style": "<name>"}`; any style from `gpx-art.py`, `sketch-art.py`, `ground-art.py` or `time-art.py`.
 - Seeds `random` and `numpy.random`, so the same seed, params and track give the same PNG.
 - Writes `<out>/render.png`. `preview` is ~1024 px on the long side; `full` is 300 dpi.
 - Exits 3 without writing a PNG when the style has nothing to draw, such as `breath` or `stone` on a flat track.

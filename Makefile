@@ -15,6 +15,7 @@ IMAGES_DIR = $(DATA_DIR)/images
 GROUND_DIR = $(DATA_DIR)/images-ground
 GROUND_GPX_DIR ?= $(GPX_DIR)
 TIME_DIR = $(DATA_DIR)/images-time
+SKETCH_DIR = $(DATA_DIR)/images-sketches
 SINGLE_DIR = $(DATA_DIR)/gpx-single
 SERIES_ROOT = $(DATA_DIR)/series
 SERIES_IMAGES_DIR = $(DATA_DIR)/images-series
@@ -24,7 +25,7 @@ include make/parquet.mk
 
 .DEFAULT_GOAL := help
 
-.PHONY: setup lock clean-output random dtwselect plot render render-ground render-time render-series ground-file art art-file gallery run test help
+.PHONY: setup lock clean-output random dtwselect plot render render-ground render-time render-sketches render-series ground-file art art-file gallery run test help
 
 run: art
 
@@ -58,6 +59,9 @@ render-ground: setup
 render-time: setup
 	@mkdir -p $(TIME_DIR)
 	@uv run python scripts/time-art.py $(GPX_DIR) $(TIME_DIR)
+
+render-sketches: setup
+	@uv run python scripts/sketch-art.py $(GPX_DIR) $(SKETCH_DIR) $(if $(STYLES),--styles $(STYLES),)
 
 render-series: setup
 	@test -n "$(SERIES_DIR)" || (echo "Usage: make render-series SERIES_DIR=dir/of/gpx [STYLES=palimpsest]" && exit 1)
@@ -101,6 +105,7 @@ help:
 	@echo "render        - render GPX art images"
 	@echo "render-ground - render elevation styles (breath, terrace, stone, rubbing) from $(GROUND_GPX_DIR) into $(GROUND_DIR)"
 	@echo "render-time   - render timestamp styles (ma, score, kintsugi, chladni, study, canal) from $(GPX_DIR) into $(TIME_DIR)"
+	@echo "render-sketches - render the sketches still to be judged from $(GPX_DIR) into $(SKETCH_DIR) [STYLES=letter,rain]"
 	@echo "render-series - many walks onto one sheet: make render-series SERIES_DIR=dir [STYLES=palimpsest]"
 	@echo "ground-file   - one GPX through the elevation styles: make ground-file GPX=path [STYLES=breath,stone]"
 	@echo "art           - random + render (default)"

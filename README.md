@@ -51,7 +51,7 @@ Taste criteria and how they map to code: [docs/artistic-direction.md](docs/artis
 make setup
 ```
 
-Output goes to `~/Documents/data/gpx-art/` (`gpx/`, `images/`, `images-ground/`, `images-time/`, `images-series/`), not into the repo. Override with `DATA_ROOT=/other/root` (keeps the `gpx-art` subfolder) or `DATA_DIR=/exact/path`.
+Output goes to `~/Documents/data/gpx-art/` (`gpx/`, `images/`, `images-ground/`, `images-time/`, `images-sketches/`, `images-series/`), not into the repo. Override with `DATA_ROOT=/other/root` (keeps the `gpx-art` subfolder) or `DATA_DIR=/exact/path`.
 
 There are four ways in, from one track to everything:
 
@@ -116,6 +116,14 @@ make render-time                                # whatever is in gpx/
 | `chladni` | The run's two strongest rhythms drive a square plate; sand settles on the still lines. |
 | `study` | The slowest stretch finished in ink; the rest a few searching lines that stop early. |
 | `canal` | The route above still water. An even pace keeps its echo whole; stops and surges break it. |
+
+### Sketches
+
+Thirty-eight newer styles waiting to be kept or cut, listed in [docs/scripts.md](docs/scripts.md#scriptssketch-artpy). They read only the route, so any GPX works.
+
+```bash
+make render-sketches [STYLES=letter,rain]       # whatever is in gpx/
+```
 
 ### Series
 

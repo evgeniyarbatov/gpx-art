@@ -31,12 +31,13 @@ class TestRender(unittest.TestCase):
         self.assertIn("sumi-wet", names)
         self.assertIn("breath", names)
         self.assertIn("ma", names)
+        self.assertIn("letter", names)
 
     def test_same_seed_reproduces_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             track = Path(tmp) / "t.gpx"
             _write_track(track)
-            for style in ("network", "breath", "score"):
+            for style in ("network", "breath", "score", "taiko"):
                 a = render.render(7, {"style": style}, track, Path(tmp) / "a", "preview")
                 b = render.render(7, {"style": style}, track, Path(tmp) / "b", "preview")
                 self.assertEqual(a.read_bytes(), b.read_bytes(), style)

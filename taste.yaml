@@ -66,6 +66,54 @@ lanes:
       kintsugi: gold at geometric gaps did not earn a place
       negative-space: inversion of painting did not earn a place
       pulse-bars: route as abstract rhythm strip did not earn a place
+  sketches:
+    script: sketch-art.py
+    kept:
+      letter: handwritten words in columns
+      single-breath: one broad gesture running dry
+      over-under: later passes lift over earlier ones
+      six-panels: folding screen that slips at each fold
+      taiko: seven struck turns, silence between
+      scribble: unbroken pencil loops, wide at turns
+      smudge: charcoal dragged one way by the hand
+      restated: corrections left in, one passage decided
+      study-sheet: sketchbook fragments, one worked up
+      beside: colour laid beside the line
+      dark-mass: one dark shape, drawn at its edge
+      glazes: three washes that disagree
+      full-field: page of dabs around one quiet plot
+      screen: seen through near trunks
+      grove: a tree at each hard turn
+      plum: old branch in flower at the turns
+      bamboo: straights as jointed canes
+      reeds: blades leaning the way of travel
+      leaf-fall: leaves torn off the turns by wind
+      flock: birds, wings folded at the turns
+      rain: rain that stops at the route
+      falls: water spilling from level stretches
+      snow-load: snow settled on level stretches
+      paddies: enclosed ground flooded
+      ranges: route folded into mountains
+      long-shadow: low sun throwing one shadow
+      lamps: visible only under lamps at the turns
+      star-trail: long exposure about the start
+      ripples: light on black water
+      far-shore: edge-on shore with its echo
+      overprint: two riso inks, out and back
+      gouge: woodblock cut around the route
+      blotted: wet fold and its patchy ghost
+      resist: wax line under wide washes
+      counterchange: black on paper, white on ink
+      torn: shape torn from coloured paper
+      crooks: ground held in each bend
+      lone-mark: written small in a large field
+    cut:
+      growth-rings: every route gave the same rings
+      cairn: every route gave the same stones
+      footfalls: read as stitch's dashes, doubled
+      chalk: uniform line on a dark ground
+      standing-wall: clean 3D diagram
+      nearer: fell apart on city blocks
   ground:
     script: ground-art.py
     kept:
