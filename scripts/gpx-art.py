@@ -3,7 +3,7 @@ import os
 import random
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import gpxpy
 import matplotlib.pyplot as plt
@@ -160,26 +160,6 @@ def pad_limits(ax: Axes, lons: FloatArray, lats: FloatArray, pad_ratio: float = 
 def flow_path(lons: FloatArray, lats: FloatArray, n: int = 400) -> tuple[FloatArray, FloatArray]:
     """Organic mid-density path — more life than bones, less noise than raw GPS."""
     return downsample_path(lons, lats, min(n, len(lons)))
-
-
-def ink_stroke(
-    ax: Axes,
-    xs: FloatArray | Sequence[float],
-    ys: FloatArray | Sequence[float],
-    color: str,
-    lw: float = 3.5,
-    alpha: float = 1.0,
-) -> None:
-    """Rounded ink line."""
-    ax.plot(
-        xs,
-        ys,
-        color=color,
-        linewidth=lw,
-        alpha=alpha,
-        solid_capstyle="round",
-        solid_joinstyle="round",
-    )
 
 
 def pace_weights(lons: FloatArray, lats: FloatArray) -> FloatArray:
