@@ -73,7 +73,7 @@ def scaffold(lons, lats):
 
 `series-art.py` is another registry. Its styles take every timed walk in a directory and write one PNG to `images-series/`.
 
-Path helpers (`flow_path`, `pad_limits`, `ink_stroke`, palettes, etc.) are shared utilities used by many styles.
+Path helpers (`flow_path`, `pad_limits`, palettes, etc.) are shared utilities used by many styles.
 
 ## Track selection
 

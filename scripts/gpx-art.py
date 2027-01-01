@@ -3,7 +3,7 @@ import os
 import random
 import sys
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 
 import gpxpy
 import matplotlib.pyplot as plt
@@ -84,12 +84,6 @@ ZEN_MINIMAL = [
     ("#fcfcfc", "#444444"),
 ]
 
-ZEN_STONE = [
-    ("#f4f1ee", "#6b6b6b"),
-    ("#f1f0ed", "#5a5a5a"),
-    ("#f6f4f1", "#757575"),
-]
-
 # Japanese-lens accents (not full palettes — single materials)
 SUMI_INK = "#1a1a1a"
 SUMI_WASH = "#f7f4ee"
@@ -166,26 +160,6 @@ def pad_limits(ax: Axes, lons: FloatArray, lats: FloatArray, pad_ratio: float = 
 def flow_path(lons: FloatArray, lats: FloatArray, n: int = 400) -> tuple[FloatArray, FloatArray]:
     """Organic mid-density path — more life than bones, less noise than raw GPS."""
     return downsample_path(lons, lats, min(n, len(lons)))
-
-
-def ink_stroke(
-    ax: Axes,
-    xs: FloatArray | Sequence[float],
-    ys: FloatArray | Sequence[float],
-    color: str,
-    lw: float = 3.5,
-    alpha: float = 1.0,
-) -> None:
-    """Rounded ink line."""
-    ax.plot(
-        xs,
-        ys,
-        color=color,
-        linewidth=lw,
-        alpha=alpha,
-        solid_capstyle="round",
-        solid_joinstyle="round",
-    )
 
 
 def pace_weights(lons: FloatArray, lats: FloatArray) -> FloatArray:
@@ -265,36 +239,28 @@ def refine_ring(ring: FloatArray, max_step: float) -> FloatArray:
 
 @style("stitch")
 def stitch(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Embroidery-like dashed patterns"""
-    bg_color, fg_color = random.choice(ZEN_MINIMAL)
-    fig, ax = create_figure(bg_color)
+    """Running stitch: thread pulled straight, short at turns; each new lap sews its own row."""
+    xs, ys = even_path(lons, lats, 1100)
+    path, source = brush_path(fit(xs, ys, (0.1, 0.1, 0.9, 0.9)))
+    turn = np.interp(source, np.arange(len(xs)), turn_pressure(xs, ys, smooth=25))
+    sheet = Sheet(5)
+    rng = sheet.rng
 
-    # Main track with long dashes
-    ax.plot(
-        lons,
-        lats,
-        color=fg_color,
-        linewidth=2.5,
-        linestyle=(0, (10, 5)),
-        solid_capstyle="round",
-    )
-
-    # Cross-stitch marks at intervals
-    for i in range(0, len(lons), 15):
-        if i < len(lons) - 1:
-            dx = lons[i + 1] - lons[i]
-            dy = lats[i + 1] - lats[i]
-            perp_dx = -dy * 0.001
-            perp_dy = dx * 0.001
-            ax.plot(
-                [lons[i] - perp_dx, lons[i] + perp_dx],
-                [lats[i] - perp_dy, lats[i] + perp_dy],
-                color=fg_color,
-                linewidth=1.5,
-                alpha=0.8,
-            )
-
-    return fig, bg_color
+    sewn: list[FloatArray] = []
+    start = 0
+    while start < len(path) - 8:
+        reach = rng.uniform(0.75, 1.25) * (92 - 50 * float(turn[start]))
+        end = min(start + int(reach / STEP_PX), len(path) - 1)
+        ends = path[[start, end]]
+        middle = ends.mean(axis=0)
+        row = sum(float(np.hypot(*(middle - other))) < 24 for other in sewn[:-2])
+        across = np.array([ends[0, 1] - ends[1, 1], ends[1, 0] - ends[0, 0]])
+        across = across / (np.hypot(*across) + 1e-9) * (1 if across[1] >= 0 else -1)
+        sewn.append(middle)
+        thread, _ = brush_path(ends + across * 17 * row + rng.normal(0, 1.5, (2, 2)))
+        sheet.stroke(thread, 3.0 + 5.0 * attack_release(len(thread), 0.5), 0.95)
+        start = end + int(rng.uniform(20, 32) / STEP_PX)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("scaffold")
@@ -376,42 +342,25 @@ def notan_fill(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("tempo-grid")
 def tempo_grid(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Small multiples: the route split into equal-count chunks, one panel per chunk."""
-    bg_color, fg_color = random.choice(ZEN_MINIMAL)
-    xs, ys = flow_path(lons, lats, 900)
-
-    cols, n_chunks = 4, 12
-    rows = -(-n_chunks // cols)
-    fig, axes = plt.subplots(rows, cols, dpi=300, figsize=(cols * 1.6, rows * 1.6))
-    fig.patch.set_facecolor(bg_color)
-
-    bounds = np.linspace(0, len(xs), n_chunks + 1).astype(int)
-    weights = pace_weights(xs, ys)
-    for i, ax in enumerate(axes.flat):
-        ax.set_facecolor(bg_color)
-        ax.set_aspect("equal", "datalim")
-        ax.set_xticks([])
-        ax.set_yticks([])
-        ax.axis("off")
-        if i >= n_chunks:
-            continue
-        a, b = bounds[i], bounds[i + 1]
-        if b - a < 2:
-            continue
-        seg_x, seg_y = xs[a:b], ys[a:b]
-        w = weights[a:b]
-        for j in range(len(seg_x) - 1):
-            ink_stroke(
-                ax,
-                seg_x[j : j + 2],
-                seg_y[j : j + 2],
-                fg_color,
-                lw=0.8 + w[j] * 2.6,
-                alpha=0.85,
-            )
-        pad_limits(ax, seg_x, seg_y, 0.15)
-
-    return fig, bg_color
+    """Small multiples: twelve equal distances, each written as one brush stroke that runs dry."""
+    xs, ys = even_path(lons, lats, 2400)
+    pressure = gaussian_filter(turn_pressure(xs, ys, smooth=1), 16.0)
+    pressure /= pressure.max() + 1e-12
+    sheet = Sheet(12)
+    cols, rows = 4, 3
+    for k, part in enumerate(np.array_split(np.arange(len(xs)), cols * rows)):
+        row, col = divmod(k, cols)
+        cell = (
+            0.04 + 0.92 * (col + 0.12) / cols,
+            0.04 + 0.92 * (row + 0.12) / rows,
+            0.04 + 0.92 * (col + 0.88) / cols,
+            0.04 + 0.92 * (row + 0.88) / rows,
+        )
+        path, source = brush_path(fit(xs[part], ys[part], cell), 13.0)
+        force = np.interp(source, np.arange(len(part)), pressure[part])
+        spent = np.linspace(0, 1, len(path))
+        sheet.stroke(path, 3 + 8 * force + 6 * (1 - spent), 1.05 - 0.42 * spent**2)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("corridor")
@@ -451,52 +400,36 @@ def corridor(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
 
 @style("network")
 def network(lons: FloatArray, lats: FloatArray) -> tuple[Figure, str]:
-    """Node network with connections"""
-    bg_color, fg_color = random.choice(ZEN_STONE)
-    fig, ax = create_figure(bg_color)
+    """Turns wired to their nearest neighbours: a knot grows heavy where the route keeps returning."""
+    xs, ys = even_path(lons, lats, 1100)
+    page = fit(xs, ys, (0.14, 0.14, 0.86, 0.86))
+    order = np.argsort(-turn_pressure(xs, ys, smooth=9), kind="stable")
+    knots: list[int] = []
+    for i in order:
+        if all(np.hypot(*(page[i] - page[k])) > 62 for k in knots):
+            knots.append(int(i))
+        if len(knots) == 42:
+            break
+    nodes = page[knots]
+    visits = (np.hypot(*(page[:, None] - nodes[None]).transpose(2, 0, 1)) < 45).sum(axis=0)
+    weight = visits / visits.max()
 
-    points = np.array([lons, lats]).T
-    step = max(1, len(points) // random.randint(25, 45))
-    nodes = points[::step]
-    scale = structure_scale(lons, lats)
-
-    connections = []
-    weights = []
-
-    for i, node in enumerate(nodes):
-        for j, other_node in enumerate(nodes):
-            if i != j:
-                distance = np.linalg.norm(node - other_node)
-                max_distance = scale * random.uniform(0.005, 0.015)
-
-                if distance < max_distance:
-                    connections.append((node, other_node))
-                    weights.append(1.0 - (distance / max_distance))
-
-    # Draw connections
-    for (start, end), weight in zip(connections, weights, strict=False):
-        ax.plot(
-            [start[0], end[0]],
-            [start[1], end[1]],
-            color=fg_color,
-            alpha=weight * 0.6,
-            linewidth=weight * 1.5,
-            solid_capstyle="round",
+    sheet = Sheet(23)
+    rng = sheet.rng
+    gaps = np.hypot(*(nodes[:, None] - nodes[None]).transpose(2, 0, 1))
+    wires = {(min(i, j), max(i, j)) for i in range(len(nodes)) for j in np.argsort(gaps[i])[1:4]}
+    along = np.argsort(knots)
+    wires |= {(min(i, j), max(i, j)) for i, j in zip(along, along[1:], strict=False)}
+    for i, j in sorted(wires):
+        slack = np.array([0, rng.uniform(0, 0.05) * gaps[i, j]])
+        wire, _ = brush_path(
+            np.array([nodes[i], nodes[[i, j]].mean(axis=0) + slack, nodes[j]]), 30
         )
-
-    # Draw nodes
-    node_sizes = [30] * len(nodes)
-    ax.scatter(
-        nodes[:, 0],
-        nodes[:, 1],
-        s=node_sizes,
-        c=fg_color,
-        alpha=0.8,
-        edgecolors=fg_color,
-        linewidth=0.5,
-    )
-
-    return fig, bg_color
+        pull = 0.5 * (weight[i] + weight[j]) * min(1.0, 110 / gaps[i, j])
+        sheet.stroke(wire, 0.9 + 5.5 * pull, np.linspace(0.95, 0.55 + 0.3 * pull, len(wire)))
+    for (x, y), w in zip(nodes, weight, strict=True):
+        sheet.pool(x, y, 7 + 30 * w, 0.5 + 0.7 * w)
+    return sheet.figure(SUMI_WASH, SUMI_INK), SUMI_WASH
 
 
 @style("simplify")

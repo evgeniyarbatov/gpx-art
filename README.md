@@ -24,7 +24,7 @@ The Vietnam Mountain Marathon 100-mile course: first as the GPS line, then in ea
 <tr>
 <td width="33%" align="center" valign="top"><a href="docs/gallery/painting.png"><img src="docs/gallery/painting.png" alt="The same route in the painting style: blots of ink wash" width="100%"></a><br><sub><b>painting</b><br>blots of ink wash</sub></td>
 <td width="33%" align="center" valign="top"><a href="docs/gallery/scaffold.png"><img src="docs/gallery/scaffold.png" alt="The same route in the scaffold style: route propped on a ground line" width="100%"></a><br><sub><b>scaffold</b><br>route propped on a ground line</sub></td>
-<td width="33%" align="center" valign="top"><a href="docs/gallery/network.png"><img src="docs/gallery/network.png" alt="The same route in the network style: waypoints wired to their neighbours" width="100%"></a><br><sub><b>network</b><br>waypoints wired to their neighbours</sub></td>
+<td width="33%" align="center" valign="top"><a href="docs/gallery/network.png"><img src="docs/gallery/network.png" alt="The same route in the network style: turns wired to their neighbours" width="100%"></a><br><sub><b>network</b><br>turns wired to their neighbours</sub></td>
 </tr>
 <tr>
 <td width="33%" align="center" valign="top"><a href="docs/gallery/corridor.png"><img src="docs/gallery/corridor.png" alt="The same route in the corridor style: the ground between the paths, filled" width="100%"></a><br><sub><b>corridor</b><br>the ground between the paths, filled</sub></td>
